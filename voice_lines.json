@@ -152,8 +152,8 @@
 "text": "Add the hundreds first, then the tens and ones. Watch for regrouping."
 },
 {
-"id": "4c689e87",
-"text": "Add them: 5 plus 4 equals?"
+"id": "c7471a8b",
+"text": "Add them: 25 plus 2 equals?"
 },
 {
 "id": "374bac09",
@@ -516,8 +516,8 @@
 "text": "Count by 5s on the blue circles until you get as close to 9 as you can without going over."
 },
 {
-"id": "7ede2c1f",
-"text": "Count by 5s up to the 1: 5, 10, 15\u2026 How many minutes is that?"
+"id": "9c6eea6b",
+"text": "Count by 5s up to the 5: 5, 10, 15\u2026 How many minutes is that?"
 },
 {
 "id": "2ebcb706",
@@ -668,8 +668,8 @@
 "text": "Drag the hands on the clock to show 8 oh 9."
 },
 {
-"id": "e1499986",
-"text": "Each little mark is 1 minute. Count the marks after the 1 up to the long hand."
+"id": "2b75e88a",
+"text": "Each little mark is 1 minute. Count the marks after the 5 up to the long hand."
 },
 {
 "id": "a515c7e1",
@@ -852,6 +852,10 @@
 "text": "Hint: 238 to 240 is 2. Then count by tens from 240 to 300. Add those together."
 },
 {
+"id": "ee5119d7",
+"text": "Hint: 25, then count up 2 more."
+},
+{
 "id": "4a9070c8",
 "text": "Hint: 267 to 270 is 3. Then count by tens from 270 to 300. Add those together."
 },
@@ -956,10 +960,6 @@
 "text": "Hint: 5, 10, 15, 20\u2026 stop at the biggest one that isn't more than 9."
 },
 {
-"id": "43debb5f",
-"text": "Hint: 5, then count up 4 more."
-},
-{
 "id": "b72cf078",
 "text": "Hint: 524 to 530 is 6. Then count by tens from 530 to 600. Add those together."
 },
@@ -1024,10 +1024,6 @@
 "text": "Hint: Add 1100 first, then add 50."
 },
 {
-"id": "66df9f48",
-"text": "Hint: Add 1200 first, then add 0."
-},
-{
 "id": "1afaf543",
 "text": "Hint: Add 1200 first, then add 50."
 },
@@ -1040,8 +1036,12 @@
 "text": "Hint: Add 900 first, then add 50."
 },
 {
-"id": "0f52a32e",
-"text": "Hint: Count by 5s, one for each number, starting at the 1, until you reach the 1."
+"id": "a4870dd2",
+"text": "Hint: Add the thousands first, then the hundreds."
+},
+{
+"id": "6f48acf2",
+"text": "Hint: Count by 5s, one for each number, starting at the 1, until you reach the 5."
 },
 {
 "id": "3823bb65",
@@ -1128,12 +1128,12 @@
 "text": "Hint: Heavy/light \u2192 mass. Long/short \u2192 length. Holds \u2192 volume."
 },
 {
-"id": "88d2099d",
-"text": "Hint: Plus ( plus ) means join together."
+"id": "f2b8bbcf",
+"text": "Hint: Put your finger on the 5, then count each small tick: 1, 2, 3\u2026"
 },
 {
-"id": "400db523",
-"text": "Hint: Put your finger on the 1, then count each small tick: 1, 2, 3\u2026"
+"id": "5f4faee6",
+"text": "Hint: The plus sign means join together."
 },
 {
 "id": "1b63ec56",
@@ -1496,8 +1496,8 @@
 "text": "Look back at the problem. What word or letter comes right after the numbers?"
 },
 {
-"id": "5cd05a34",
-"text": "Look closely. The short hand is close to 4, but it hasn't gotten there yet."
+"id": "b1cadb73",
+"text": "Look closely. The short hand is close to 7, but it hasn't gotten there yet."
 },
 {
 "id": "7e6c6cbe",
@@ -1928,8 +1928,8 @@
 "text": "Now build it: one number for each loaf, with plus signs between them, then equals m."
 },
 {
-"id": "c1ae8103",
-"text": "Now count the little marks past the 1, by ones. How many more minutes?"
+"id": "cdd68def",
+"text": "Now count the little marks past the 5, by ones. How many more minutes?"
 },
 {
 "id": "6c295f1e",
@@ -2384,8 +2384,8 @@
 "text": "So, for the first blank, what do we measure?"
 },
 {
-"id": "aba3049c",
-"text": "Start at 5 and count on 4."
+"id": "7fb3a394",
+"text": "Start at 25 and count on 2."
 },
 {
 "id": "4e3c79fe",
@@ -3224,12 +3224,12 @@
 "text": "Yes! I would measure its volume with milliliters."
 },
 {
-"id": "f9faba45",
-"text": "Yes! It's 3 oh 9."
+"id": "3e368b53",
+"text": "Yes! It's 6 27."
 },
 {
-"id": "471ab557",
-"text": "Yes! It's past the 3 but hasn't reached the 4 yet, so the hour is still 3."
+"id": "1bff3fd2",
+"text": "Yes! It's past the 6 but hasn't reached the 7 yet, so the hour is still 6."
 },
 {
 "id": "f14d995c",
@@ -3476,6 +3476,10 @@
 "text": "Yes, 16! That's 1 ten and 6 ones. Write 6 in the ones place and carry the 1 over to the tens."
 },
 {
+"id": "71d86fc3",
+"text": "Yes, 2 more."
+},
+{
 "id": "018d5e65",
 "text": "Yes, 2. Each one used 375 grams, so you'll add 375 2 times."
 },
@@ -3500,6 +3504,10 @@
 "text": "Yes, 2. Each one used 825 grams, so you'll add 825 2 times."
 },
 {
+"id": "86107526",
+"text": "Yes, 25 minutes."
+},
+{
 "id": "1f70be1d",
 "text": "Yes, 3 loaves, so your equation adds 3 numbers: one for each loaf."
 },
@@ -3512,16 +3520,8 @@
 "text": "Yes, 4 loaves, so your equation adds 4 numbers: one for each loaf."
 },
 {
-"id": "e5f99bf5",
-"text": "Yes, 4 more."
-},
-{
 "id": "0a2f07f8",
 "text": "Yes, 4! Write 4 in the hundreds place."
-},
-{
-"id": "c172434c",
-"text": "Yes, 5 minutes."
 },
 {
 "id": "979f4d1c",
@@ -3560,8 +3560,8 @@
 "text": "Yes, both milliliters and liters measure volume. Now which one fits?"
 },
 {
-"id": "6cdd66fe",
-"text": "Yes, the 1."
+"id": "0cd3d582",
+"text": "Yes, the 5."
 },
 {
 "id": "b9718fa2",
@@ -3724,8 +3724,8 @@
 "text": "Your minutes are right! Check the hour. Find the short hand and look for the number it already passed."
 },
 {
-"id": "0d748cc6",
-"text": "Your minutes are right! Now look at the hour. The short hand is close to 4, but it hasn't reached it yet. Which number has it already passed?"
+"id": "14f5eb51",
+"text": "Your minutes are right! Now look at the hour. The short hand is close to 7, but it hasn't reached it yet. Which number has it already passed?"
 },
 {
 "id": "627a2f62",

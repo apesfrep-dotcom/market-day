@@ -53,14 +53,16 @@ def asr(mp3):
     try: return d["candidates"][0]["content"]["parts"][0]["text"].strip()
     except Exception: return ''
 
-NUMW = {'zero':'0','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9','ten':'10','eleven':'11','twelve':'12',
-        'fifteen':'15','twenty':'20','thirty':'30','forty':'40','fifty':'50','hundred':'100','thousand':'1000',"o'clock":'oclock','oh':'0'}
+NUMW = {'oclock':'', 'zero':'0','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9','ten':'10','eleven':'11','twelve':'12',
+        'fifteen':'15','twenty':'20','thirty':'30','forty':'40','fifty':'50','hundred':'100','thousand':'1000',"o'clock":'','oh':'0'}
 def norm(t):
     t = t.lower().replace(',', '').replace(':', ' ').replace('shorthand', 'short hand').replace('longhand', 'long hand')
     t = re.sub(r'\b1s\b', 'ones', t); t = re.sub(r'\b10s\b', 'tens', t); t = re.sub(r'\b100s\b', 'hundreds', t); t = re.sub(r'\b5s\b', 'fives', t)
     t = re.sub(r"[^a-z0-9' ]", ' ', t)
-    return [NUMW.get(w, w) for w in t.split()]
-def similar(a_, b_): return difflib.SequenceMatcher(None, norm(a_), norm(b_)).ratio()
+    return [NUMW.get(w, w) for w in t.split() if w not in ('00',)] if True else []
+def similar(a_, b_):
+    x=[w for w in norm(a_) if w]; y=[w for w in norm(b_) if w]
+    return difflib.SequenceMatcher(None, x, y).ratio()
 
 def silences(pcm):
     r = subprocess.run(["ffmpeg", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-af", "silencedetect=n=-42dB:d=0.25", "-f", "null", "-"], input=pcm, capture_output=True)

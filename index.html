@@ -620,7 +620,7 @@ function genBakery(){
       coach(){ return {steps:[
         {q:`How many <b>small</b> loaves did ${k.who} make?`, kind:'num', ans:k.n, ok:`Yes, ${k.n}. Each one used ${fmtN(k.a)} g, so you'll add ${fmtN(k.a)} ${k.n} times.`, no:()=>`Read the first sentence again. Look for "small loaves."`, help:`Count the small loaves in the picture.`},
         {q:`Step 1: add the small loaves.<br><b>${Array(k.n).fill(fmtN(k.a)).join(' + ')}</b> = ?`, kind:'num', ans:k.n*k.a, ok:`Yes! That's all the dough for the small loaves.`, no:()=>`Add the hundreds first, then the tens and ones. Watch for regrouping.`, help:`${fmtN(k.a)} is ${Math.floor(k.a/100)} hundreds and ${k.a%100}. Add all the hundreds, then all the ${k.a%100}s, then put them together.`},
-        {q:`Step 2: now add the large loaf.<br><b>${fmtN(k.n*k.a)} + ${fmtN(k.b)}</b> = ?`, kind:'num', ans:tot, ok:`Yes! Now you have every loaf.`, no:()=>`Break ${fmtN(k.b)} apart into thousands, hundreds, and tens. Add one part at a time.`, help:`Add ${fmtN(k.b - k.b%100)} first, then add ${k.b%100}.`},
+        {q:`Step 2: now add the large loaf.<br><b>${fmtN(k.n*k.a)} + ${fmtN(k.b)}</b> = ?`, kind:'num', ans:tot, ok:`Yes! Now you have every loaf.`, no:()=>`Break ${fmtN(k.b)} apart into thousands, hundreds, and tens. Add one part at a time.`, help: k.b%100 ? `Add ${fmtN(k.b - k.b%100)} first, then add ${k.b%100}.` : `Add the thousands first, then the hundreds.`},
         unitStep('g','the dough is weighed in g.')
       ], end:`You did both steps! Now type your total with the unit.`}; }
     });
@@ -654,7 +654,7 @@ function genBakery(){
       coach(){ return {steps:[
         {q:`How many loaves are there in all? Count every loaf, small and large.`, kind:'num', ans:k.n+1, ok:`Yes, ${k.n+1} loaves, so your equation adds ${k.n+1} numbers: one for each loaf.`, no:()=>`Count the small loaves, then add the large one.`, help:`${k.n} small loaves and 1 large loaf. How many is that?`},
         {q:`What number goes with each <b>small</b> loaf?`, kind:'chips', opts:shuffle([fmtN(k.a),fmtN(k.b),fmtN(tot)]), ans:fmtN(k.a), ok:`Right! Each small loaf gets ${fmtN(k.a)}. And the large loaf gets ${fmtN(k.b)}.`, no:()=>`Look at the tag on a small loaf in the picture.`, help:`The small loaves are the little ones.`},
-        {q:`Which sign puts amounts <b>together</b>?`, kind:'chips', opts:['+','−','='], ans:'+', ok:`Yes! Use + between the loaves.`, no:()=>`We're joining all the dough. Joining means adding.`, help:`Plus (+) means join together.`},
+        {q:`Which sign puts amounts <b>together</b>?`, kind:'chips', opts:['+','−','='], ans:'+', ok:`Yes! Use + between the loaves.`, no:()=>`We're joining all the dough. Joining means adding.`, help:`The plus sign means join together.`},
         {q:`We don't know the total yet. Which letter stands for the <b>total mass</b>?`, kind:'chips', opts:['m','g','n'], ans:'m', ok:`Yes! Put <b>= m</b> on the other side of your numbers.`, no:()=>`Read the question again. It tells you which letter to use for mass.`, help:`m is for mass.`}
       ], end:`Now build it: one number for each loaf, with + signs between them, then = m.`}; }
     });
