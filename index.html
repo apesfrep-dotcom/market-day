@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Day: Measurement &amp; Time</title>
+<meta name="claude:search" content="A third-grade review game set in an illustrated market town with six stops: adding grams and milliliters, filling a water tank, a bakery two-step problem with an equation, choosing mass, length or volume, reading and setting a clock, and elapsed time on a number line. Wrong answers get specific hints and a step-by-step coach, every line can be read aloud, and a report card at the end shows stars per stop.">
+<style>
+:root{--cream:#fffaf0;--paper:#fffdf7;--ink:#2a2118;--brown:#9b6a35;--dark:#2b2219;--gold:#f2b84b;--red:#d9534f;--green:#2f9e62;--blue:#2f7fc1;--muted:#7a6a58}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d1812;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden;background:linear-gradient(#ffe9c2,#f6d29a)}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+/* top bar */
+#top{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;gap:14px;padding:0 22px;background:rgba(43,34,25,.94);color:var(--cream);z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#logo{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:900;letter-spacing:-.5px}
+#logo svg{width:44px;height:44px}
+#where{flex:1;text-align:center;font-size:24px;font-weight:700;color:#f6d9a6}
+.tbtn{background:#4a3b2c;color:var(--cream);font-size:19px;font-weight:700;padding:10px 16px;border-radius:14px;display:flex;align-items:center;gap:8px}
+.tbtn.on{background:#3aa66a}
+.tbtn svg{width:22px;height:22px}
+/* buttons */
+.btn{background:var(--gold);color:var(--dark);font-weight:800;font-size:28px;padding:14px 32px;border-radius:18px;box-shadow:0 6px 0 #a87a2a,0 10px 20px rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a87a2a}
+.btn.green{background:#3aa66a;color:#fff;box-shadow:0 6px 0 #22704a,0 10px 20px rgba(0,0,0,.18)}
+.btn.blue{background:#2f7fc1;color:#fff;box-shadow:0 6px 0 #1d5688,0 10px 20px rgba(0,0,0,.18)}
+.btn.ghost{background:#efe4cf;box-shadow:0 6px 0 #c9b693}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.link{background:none;color:var(--blue);font-size:20px;font-weight:700;text-decoration:underline;padding:6px}
+/* station layout */
+#scenebox{position:absolute;left:30px;top:96px;width:900px;height:700px;border-radius:28px;overflow:hidden;box-shadow:0 14px 34px rgba(60,35,10,.35);background:#cfe9f5}
+#scene{width:900px;height:700px;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#card{position:absolute;left:956px;top:96px;width:614px;height:780px;background:var(--paper);border-radius:28px;box-shadow:0 14px 34px rgba(60,35,10,.3);padding:22px 26px;display:flex;flex-direction:column;gap:14px}
+#qhead{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;color:var(--muted)}
+.dots{display:flex;gap:8px}.dots i{width:18px;height:18px;border-radius:50%;background:#e8dcc6;display:block}
+.dots i.done{background:#3aa66a}.dots i.cur{background:var(--gold);box-shadow:0 0 0 3px #f8dc9c}
+.say{display:flex;gap:12px;align-items:flex-start}
+.spk{flex:none;width:52px;height:52px;border-radius:50%;background:#2f7fc1;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #1d5688}
+.spk svg{width:28px;height:28px}.spk.talking{animation:pulse .8s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.spk.sm{width:40px;height:40px}.spk.sm svg{width:22px;height:22px}
+#prompt .txt{font-size:27px;line-height:1.35;font-weight:600}
+b.k{color:#b5541c}
+#work{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+#fb{border-radius:18px;padding:14px 16px;font-size:23px;line-height:1.35;font-weight:600}
+#fb.ok{background:#e1f5e9;border:3px solid #3aa66a}
+#fb.no{background:#fdeeea;border:3px solid #e07a5f}
+#fb.note{background:#fff4d6;border:3px solid var(--gold)}
+#fb .txt{flex:1}
+#actions{display:flex;gap:14px;justify-content:center;align-items:center}
+/* answer widgets */
+.lab{font-size:20px;font-weight:800;color:var(--muted);margin-bottom:6px}
+input.num{font-family:inherit;font-size:44px;font-weight:800;width:260px;padding:8px 16px;border:4px solid #d9c9ac;border-radius:16px;text-align:center;color:var(--ink);background:#fff}
+input.num:focus,.lcd input:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#f3ead8;color:var(--ink);font-size:22px;font-weight:700;padding:12px 18px;border-radius:14px;border:3px solid #e2d3b6}
+.chip.sel{background:#2f7fc1;color:#fff;border-color:#1d5688}
+.chip.good{background:#3aa66a;color:#fff;border-color:#22704a}
+.lcd{display:inline-flex;align-items:center;gap:6px;background:#3d4247;padding:14px 22px;border-radius:18px;box-shadow:inset 0 0 0 6px #555b61,0 6px 0 #22262a}
+.lcd input{width:96px;font-family:"Courier New",monospace;font-size:58px;font-weight:900;text-align:center;background:#11181c;color:#7dffb0;border:3px solid #11181c;border-radius:10px;padding:2px 0}
+.lcd span{font-size:58px;color:#7dffb0;font-weight:900}
+.lcd.show{font-family:"Courier New",monospace;font-size:64px;font-weight:900;color:#7dffb0}
+.lcd.show b{background:#11181c;padding:0 16px;border-radius:10px}
+.sentence{font-size:27px;line-height:1.8;font-weight:600}
+.blank{display:inline-block;min-width:150px;border-bottom:4px solid var(--ink);text-align:center;color:#2f7fc1;font-weight:800;padding:0 6px}
+.blank.cur{background:#fff4d6;border-radius:8px 8px 0 0}
+.eqline{min-height:84px;border:4px dashed #d9c9ac;border-radius:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:#fff}
+.eqline .ph{color:#b8a888;font-size:20px;font-weight:700}
+.tile{font-size:30px;font-weight:900;padding:10px 16px;border-radius:12px;background:#fff6e2;border:3px solid #e2b866;color:var(--ink);min-width:58px}
+.tile.op{background:#e8f1fb;border-color:#8db6e0}
+.tile.var{background:#f1e6fb;border-color:#b693dc;font-style:italic}
+.nudge{display:grid;grid-template-columns:auto auto auto;gap:10px 12px;align-items:center;font-size:21px;font-weight:700}
+.nudge button{width:58px;height:50px;border-radius:12px;background:#f3ead8;border:3px solid #e2d3b6;font-size:26px;font-weight:900}
+.jumps{display:flex;gap:10px;flex-wrap:wrap}
+.jumps button{font-size:24px;font-weight:900;padding:10px 16px;border-radius:14px;background:#e8f1fb;border:3px solid #8db6e0;color:#1d5688}
+.jumps button.u{background:#f3ead8;border-color:#e2d3b6;color:var(--ink);font-size:19px}
+/* coach */
+#coach{background:#f2f8fd;border:3px solid #8db6e0;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto}
+.ch-head{font-size:19px;font-weight:900;color:#1d5688;display:flex;justify-content:space-between}
+.ch-done{font-size:18px;color:#2a5a3c;display:flex;gap:8px;align-items:flex-start;line-height:1.3}
+.ch-done:before{content:"✓";font-weight:900;color:#2f9e62;font-size:20px}
+.ch-q .txt{font-size:24px;font-weight:700;line-height:1.35}
+.ch-fb{font-size:20px;font-weight:700;min-height:28px;line-height:1.3}
+.ch-fb.no{color:#b5401f}.ch-fb.ok{color:#22704a}
+.ch-in{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ch-in input.num{width:180px;font-size:36px}
+.ch-in .lcd input{width:80px;font-size:44px}.ch-in .lcd span{font-size:44px}
+/* full screens */
+.full{position:absolute;left:0;right:0;top:74px;bottom:0}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:60}
+#overlay{position:absolute;inset:0;background:rgba(30,22,14,.55);z-index:50;display:flex;align-items:center;justify-content:center}
+#overlay .box{background:var(--paper);border-radius:32px;padding:36px 48px;text-align:center;width:760px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#overlay h2{font-size:52px;margin:0 0 8px}
+.stars{font-size:76px;letter-spacing:8px;color:#f2b84b;text-shadow:0 3px 0 #b07f20}
+.stars .off{color:#e3d7c2;text-shadow:none}
+/* title */
+#title .panel{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:760px;background:rgba(255,253,247,.96);border-radius:32px;padding:30px 40px;text-align:center;box-shadow:0 18px 40px rgba(60,35,10,.35)}
+#title h1{font-size:76px;margin:0;color:#7a3e12;letter-spacing:-1px}
+#title .sub{font-size:26px;margin:4px 0 20px;color:var(--muted);font-weight:700}
+#nameIn{font-family:inherit;font-size:34px;font-weight:700;padding:10px 18px;border:4px solid #d9c9ac;border-radius:16px;width:440px;text-align:center}
+.rowc{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:18px}
+/* map */
+.stop{cursor:pointer}
+.stop.locked{cursor:default}
+.stop:not(.locked):hover .bob{transform:translateY(-6px)}
+.stop.locked .bob{opacity:.75}
+.bob{transition:transform .2s}
+.pulse{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+/* report */
+#report .sheet{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:1180px;height:790px;background:var(--paper);border-radius:30px;padding:26px 40px;box-shadow:0 18px 40px rgba(60,35,10,.35);display:flex;flex-direction:column}
+#report h1{margin:0;font-size:50px;color:#7a3e12}
+#report .meta{font-size:24px;font-weight:700;color:var(--muted);margin:4px 0 12px}
+table.rep{width:100%;border-collapse:collapse;font-size:24px}
+table.rep th{text-align:left;color:var(--muted);font-size:19px;padding:6px 10px;border-bottom:3px solid #eadfc9}
+table.rep td{padding:6px 10px;border-bottom:2px solid #f0e7d6}
+table.rep .st{color:#f2b84b;font-size:32px;letter-spacing:2px;white-space:nowrap}
+table.rep .st .off{color:#e3d7c2}
+.tag{display:inline-block;background:#fdeeea;border:2px solid #e9a58f;border-radius:12px;padding:5px 11px;margin:3px;font-size:18px;font-weight:700}
+.tag.g{background:#e1f5e9;border-color:#8fd0aa}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top">
+    <div id="logo"><svg viewBox="0 0 48 48"><path d="M6 20h36l-3 22H9z" fill="#c58b4a"/><path d="M6 20h36" stroke="#8a5a2e" stroke-width="3"/><circle cx="17" cy="15" r="7" fill="#d63a2f"/><circle cx="29" cy="14" r="7" fill="#f28c1b"/><circle cx="23" cy="9" r="5" fill="#7cb342"/><path d="M12 28h24M11 34h26" stroke="#8a5a2e" stroke-width="2"/></svg>Market Day</div>
+    <div id="where"></div>
+    <button class="tbtn hidden" id="mapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
+    <button class="tbtn on" id="readBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span>Read aloud: On</span></button>
+    <button class="tbtn on" id="sndBtn"><span>Sounds: On</span></button>
+  </div>
+  <div id="screens"></div>
+  <canvas id="confetti" width="1600" height="900"></canvas>
+  <div id="overlay" class="hidden"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Market Day — Bridges Grade 3, Unit 4 (pages 1–2) review game
+   One self-contained file. No external libraries, no tracking.
+   Progress is kept only in this browser (localStorage).
+   ===================================================================== */
+
+/* ---------- stage scaling ---------- */
+const stage = document.getElementById('stage');
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pickN = (a,n) => shuffle(a).slice(0,n);
+const fmtN = n => n.toLocaleString('en-US');
+const pad2 = n => String(n).padStart(2,'0');
+const tm = (h,m) => ((h%12)*60 + m);
+const norm = t => ((t%720)+720)%720;
+const fmtT = t => { t = norm(t); const h = Math.floor(t/60)||12, m = t%60; return h + ':' + pad2(m); };
+const hourOf = t => Math.floor(norm(t)/60)||12;
+const minOf = t => norm(t)%60;
+const circ = (a,b) => { let d = Math.abs(((a-b)%360+360)%360); return d>180 ? 360-d : d; };
+const UNAME = {g:'grams', kg:'kilograms', L:'liters', mL:'milliliters'};
+const UFAM = {g:'mass', kg:'mass', L:'volume', mL:'volume', cm:'length', m:'length'};
+const plural = (n,w) => n===1 ? w : w+'s';
+const ICON_SPK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+/* ---------- saved state ---------- */
+const KEY = 'marketday_u4_v1';
+function fresh(){ return {name:'', started:Date.now(), done:{}, read:true, sound:true}; }
+let S = (()=>{ try { const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.done) return s; } catch(e){} return null; })();
+const hadSave = !!(S && (S.name || Object.keys(S.done).length));
+if(!S) S = fresh();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- sound (synthesized) ---------- */
+let actx = null;
+function tone(f,d,type='sine',v=.14,w=0){
+  if(!S.sound) return;
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime+w, o = actx.createOscillator(), g = actx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+.02);
+  }catch(e){}
+}
+const sfx = {
+  tap(){ tone(700,.05,'sine',.06); },
+  good(){ [660,880,1175].forEach((f,i)=>tone(f,.28,'sine',.12,i*.09)); },
+  step(){ tone(740,.14,'sine',.1); tone(988,.18,'sine',.08,.08); },
+  miss(){ tone(300,.22,'triangle',.11); tone(240,.25,'triangle',.08,.1); },
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.11,i*.11)); },
+  pour(){ for(let i=0;i<10;i++) tone(300+Math.random()*500,.08,'sine',.03,i*.07); }
+};
+
+/* ---------- read aloud (Chrome / ChromeOS built-in voices) ---------- */
+let voice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  const pref = ['Google US English','Microsoft Aria Online (Natural) - English (United States)','Microsoft Jenny Online (Natural) - English (United States)','Samantha'];
+  voice = pref.map(n=>vs.find(v=>v.name===n)).find(Boolean)
+       || vs.find(v=>/^en[-_]US/i.test(v.lang) && /google|natural/i.test(v.name))
+       || vs.find(v=>/^en[-_]US/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function sayTime(h,m){ h=+h; m=+m; if(m===0) return `${h} o'clock`; if(m<10) return `${h} oh ${m}`; return `${h} ${m}`; }
+function toSpeech(html){
+  let t = String(html).replace(/<[^>]+>/g,' ');
+  t = t.replace(/&amp;/g,'and').replace(/&nbsp;/g,' ');
+  t = t.replace(/(\d),(\d{3})/g,'$1$2');
+  t = t.replace(/\b(\d{1,2}):(\d{2})\b/g,(s,h,m)=>sayTime(h,m));
+  t = t.replace(/(\d+)\s?kg\b/g,'$1 kilograms').replace(/(\d+)\s?mL\b/g,'$1 milliliters')
+       .replace(/(\d+)\s?g\b/g,'$1 grams').replace(/(\d+)\s?L\b/g,'$1 liters').replace(/(\d+)\s?cm\b/g,'$1 centimeters');
+  t = t.replace(/\(g\)/g,'').replace(/\(kg\)/g,'').replace(/\(L\)/g,'').replace(/\(mL\)/g,'');
+  t = t.replace(/−/g,' minus ').replace(/×/g,' times ').replace(/=/g,' equals ').replace(/\+/g,' plus ').replace(/\?\s*$/,'?');
+  t = t.replace(/\s+/g,' ').replace(/\s+([.,!?;:])/g,'$1').replace(/"\s+/g,'"').trim();
+  return t;
+}
+/* Recorded clips: voice/<id>.mp3, where id = hash of the spoken text. voice/manifest.json lists the clips that exist.
+   Any line without a clip falls back to the browser's built-in voice. */
+function clipId(t){ let h=0x811c9dc5; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h.toString(16).padStart(8,'0'); }
+let CLIPS = new Set();
+try { fetch('voice/manifest.json').then(r=>r.ok?r.json():[]).then(j=>{ CLIPS = new Set(j); }).catch(()=>{}); } catch(e){}
+let talkingBtn = null, clipEl = null, speakGen = 0;
+function stopTalk(){ speakGen++; if('speechSynthesis' in window) speechSynthesis.cancel(); if(clipEl){ clipEl.pause(); clipEl=null; } if(talkingBtn){ talkingBtn.classList.remove('talking'); talkingBtn=null; } }
+function speak(segs, btn){
+  stopTalk(); const gen = speakGen;
+  const q = (Array.isArray(segs)?segs:[segs]).map(toSpeech).filter(Boolean);
+  if(btn){ talkingBtn = btn; btn.classList.add('talking'); }
+  const next = () => {
+    if(gen!==speakGen) return;
+    if(!q.length){ if(btn) btn.classList.remove('talking'); return; }
+    const t = q.shift(), id = clipId(t);
+    if(CLIPS.has(id)){ const a = new Audio('voice/'+id+'.mp3'); clipEl = a; a.onended = next; a.onerror = () => builtIn(t, next); a.play().catch(()=>builtIn(t, next)); }
+    else builtIn(t, next);
+  };
+  const builtIn = (t, done) => { if(gen!==speakGen) return; if(!('speechSynthesis' in window)) return done();
+    const u = new SpeechSynthesisUtterance(t); if(voice) u.voice = voice; u.lang='en-US'; u.rate=.9; u.pitch=1.04; u.onend = u.onerror = done; speechSynthesis.speak(u); };
+  next();
+}
+function autoSay(segs, btn){ if(S.read) speak(segs, btn); }
+function spkBtn(cls=''){ return `<button class="spk ${cls}" title="Read to me">${ICON_SPK}</button>`; }
+function wireSpk(container, segs){ const b = container.querySelector('.spk'); if(b) b.onclick = () => { sfx.tap(); speak(segs, b); }; return b; }
+
+/* top bar toggles */
+function paintToggles(){
+  $('readBtn').classList.toggle('on', S.read); $('readBtn').querySelector('span').textContent = 'Read aloud: ' + (S.read?'On':'Off');
+  $('sndBtn').classList.toggle('on', S.sound); $('sndBtn').querySelector('span').textContent = 'Sounds: ' + (S.sound?'On':'Off');
+}
+$('readBtn').onclick = () => { S.read = !S.read; if(!S.read) stopTalk(); save(); paintToggles(); };
+$('sndBtn').onclick = () => { S.sound = !S.sound; save(); paintToggles(); };
+$('mapBtn').onclick = () => { stopTalk(); showMap(); };
+paintToggles();
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const c = $('confetti'), x = c.getContext('2d'); const cols = ['#f2b84b','#d9534f','#3aa66a','#2f7fc1','#9b59b6','#f28c1b'];
+  const P = Array.from({length:160},()=>({x:800+rnd(-200,200),y:420,vx:(Math.random()-.5)*26,vy:-Math.random()*22-8,r:rnd(6,13),c:cols[rnd(0,5)],a:Math.random()*6,s:(Math.random()-.5)*.3}));
+  let f = 0; (function loop(){ x.clearRect(0,0,1600,900); P.forEach(p=>{p.vy+=.6;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.s; x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);x.restore();}); if(++f<150) requestAnimationFrame(loop); else x.clearRect(0,0,1600,900); })();
+}
+function tween(from,to,ms,cb,done){ const t0 = performance.now(); (function f(now){ const k = Math.min(1,(now-t0)/ms), e = k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; cb(from+(to-from)*e); if(k<1) requestAnimationFrame(f); else if(done) done(); })(t0); }
+
+/* =====================================================================
+   ART (SVG strings). Everything is drawn here so the game is one file.
+   ===================================================================== */
+const DEFS = `
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fbfe9"/><stop offset="1" stop-color="#d6eff9"/></linearGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9824b"/><stop offset=".12" stop-color="#9c6a3a"/><stop offset="1" stop-color="#6e4624"/></linearGradient>
+<linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc3f0"/><stop offset="1" stop-color="#1f7fc0"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".15" stop-color="#ffffff" stop-opacity=".12"/><stop offset=".85" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity=".4"/></linearGradient>
+<linearGradient id="gLoaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9913f"/><stop offset=".6" stop-color="#b86f26"/><stop offset="1" stop-color="#8f4f17"/></linearGradient>
+<linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset=".5" stop-color="#b8862b"/><stop offset="1" stop-color="#7b5617"/></linearGradient>
+<linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#a9b2bb"/></linearGradient>
+<radialGradient id="gShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gSpot" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>
+<filter id="fSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2b1a0a" flood-opacity=".35"/></filter>
+<filter id="fGlow"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#3aa66a" flood-opacity=".95"/></filter>
+<pattern id="pBrick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#b5654a"/><path d="M0 0h80M0 20h80M0 40h80M20 0v20M60 0v20M0 20v20M40 20v20" stroke="#e7c9b4" stroke-width="3"/></pattern>
+<pattern id="pTile" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#e9f3f6"/><path d="M0 0h60v60" fill="none" stroke="#c9dce3" stroke-width="3"/></pattern>
+<pattern id="pStone" width="120" height="70" patternUnits="userSpaceOnUse"><rect width="120" height="70" fill="#a9a39a"/><path d="M0 0h120M0 35h120M0 70h120M40 0v35M100 0v35M10 35v35M70 35v35" stroke="#8a847b" stroke-width="3"/></pattern>`;
+function svgWrap(inner){ return `<defs>${DEFS}</defs>${inner}`; }
+/* Canva art (art/*.webp): photo backgrounds and cut-out objects. Measuring instruments stay vector so every mark is exact. */
+const ART = 'art/';
+function photo(n, y=0, h=700){ return `<image href="${ART}${n}.webp" x="0" y="${y}" width="900" height="${h}" preserveAspectRatio="xMidYMid slice"/>`; }
+function cut(n, cx, bottom, w, h, extra=''){ return `<image href="${ART}${n}.webp" x="${cx-w/2}" y="${bottom-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" filter="url(#fSh)" ${extra}/>`; }
+const BOTTLE = {'lemon juice':'bottle_lemon','water':'bottle_water','orange juice':'bottle_orange','sparkling water':'bottle_sparkling'};
+
+function clouds(){ return `<g fill="#fff" opacity=".9"><ellipse cx="140" cy="90" rx="70" ry="24"/><ellipse cx="180" cy="74" rx="44" ry="28"/><ellipse cx="660" cy="70" rx="80" ry="22"/><ellipse cx="700" cy="56" rx="46" ry="26"/></g>`; }
+function bunting(y=46){ let s = `<path d="M-10 ${y} Q 450 ${y+70} 910 ${y}" fill="none" stroke="#5a4632" stroke-width="3"/>`; const c=['#d9534f','#f2b84b','#3aa66a','#2f7fc1','#9b59b6'];
+  for(let i=0;i<14;i++){ const x = 20+i*64, t=(x+10)/920, yy = y + 4*70*t*(1-t)*.98; s += `<path d="M${x-18} ${yy} L${x+18} ${yy+1} L${x} ${yy+38}Z" fill="${c[i%5]}"/>`; } return s; }
+function town(){ return `<g opacity=".9"><rect x="0" y="210" width="140" height="240" fill="#e2bf94"/><rect x="130" y="170" width="120" height="280" fill="#cf9f86"/><rect x="640" y="190" width="130" height="260" fill="#c8d2bd"/><rect x="760" y="230" width="150" height="220" fill="#e6c79f"/>
+  ${[20,70,150,200,660,710,780,840].map((x,i)=>`<rect x="${x}" y="${250+(i%2)*60}" width="34" height="44" rx="4" fill="#fff6e3" opacity=".85"/>`).join('')}</g>`; }
+function marketBack(){ return `<rect width="900" height="700" fill="url(#gSky)"/>${clouds()}${town()}<path d="M0 450 Q 220 410 450 440 T 900 430 V700H0Z" fill="#88b86b"/>${bunting()}`; }
+function awning(y,c1,c2,x0=0,w=900){ let s=''; const n=Math.round(w/75), sw=w/n; for(let i=0;i<n;i++){ const x=x0+i*sw, c=i%2?c2:c1; s+=`<rect x="${x}" y="${y}" width="${sw+1}" height="62" fill="${c}"/><path d="M${x} ${y+62} a${sw/2} ${sw/2.6} 0 0 0 ${sw} 0Z" fill="${c}"/>`; } return `<g filter="url(#fSh)">${s}</g><rect x="${x0}" y="${y-8}" width="${w}" height="12" fill="#6e4624"/>`; }
+function counter(y=540){ return `<rect x="0" y="${y}" width="900" height="${700-y}" fill="url(#gWood)"/><rect x="0" y="${y}" width="900" height="14" fill="#c99560"/>${[150,300,450,600,750].map(x=>`<path d="M${x} ${y+14}v${700-y}" stroke="#5e3b1d" stroke-width="2" opacity=".5"/>`).join('')}`; }
+
+/* produce */
+const FRUIT = {
+  apples:['round','#d63a2f','#9c1f17'], oranges:['round','#f39a24','#c66a05'], tomatoes:['round','#e5452f','#a52816'],
+  peaches:['round','#f6a56b','#d9734a'], plums:['round','#7b3f8c','#4f2160'], onions:['round','#d9b37a','#a57e45'],
+  pears:['pear','#b9cf4a','#7f9a1f'], potatoes:['oval','#c49a63','#8f6a3a'], peppers:['round','#4caf50','#2c7a30'],
+  grapes:['berry','#7b3f8c','#4f2160'], cherries:['berry','#b3172b','#6d0d19'], blueberries:['berry','#3b4fa3','#253173'],
+  strawberries:['berry','#e0313e','#9c1622'], carrots:['carrot','#f07c1e','#b9560c'], bananas:['banana','#f6d44c','#c9a522'], garlic:['round','#f2ece0','#c9bfae']
+};
+function oneFruit(type,x,y,s=1){
+  const [shape,c,d] = FRUIT[type];
+  if(shape==='berry'){ const r=11*s; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${d}" stroke-width="1.5"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.3}" fill="#fff" opacity=".45"/>`; }
+  if(shape==='carrot') return `<g transform="translate(${x} ${y}) rotate(${rnd(-30,30)})"><path d="M-9 -26 Q0 -30 9 -26 L2 26 Q0 30 -2 26Z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M-4 -14h6M-3 -2h5M-2 10h4" stroke="${d}" stroke-width="2"/><path d="M0 -28 l-8 -14 M0 -28 l0 -16 M0 -28 l8 -14" stroke="#4c9a2a" stroke-width="4" stroke-linecap="round"/></g>`;
+  if(shape==='banana') return `<g transform="translate(${x} ${y}) rotate(${rnd(-20,20)})"><path d="M-34 -6 Q0 30 34 -6 Q0 14 -34 -6Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><path d="M34 -6 l6 -5" stroke="#6b4a1e" stroke-width="5" stroke-linecap="round"/></g>`;
+  if(shape==='oval') return `<ellipse cx="${x}" cy="${y}" rx="${28*s}" ry="${20*s}" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="${x-8}" cy="${y-4}" r="2.5" fill="${d}"/><circle cx="${x+10}" cy="${y+5}" r="2" fill="${d}"/>`;
+  if(shape==='pear') return `<path d="M${x} ${y-30*s} C${x+10*s} ${y-30*s} ${x+12*s} ${y-12*s} ${x+16*s} ${y-2*s} C${x+28*s} ${y+22*s} ${x+14*s} ${y+30*s} ${x} ${y+30*s} C${x-14*s} ${y+30*s} ${x-28*s} ${y+22*s} ${x-16*s} ${y-2*s} C${x-12*s} ${y-12*s} ${x-10*s} ${y-30*s} ${x} ${y-30*s}Z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M${x} ${y-30*s} l3 -10" stroke="#6b4a1e" stroke-width="4"/>`;
+  const r = 26*s; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gShine)"/>${type==='peppers'?`<path d="M${x-4} ${y-r} q4 -12 10 -12" stroke="#2c6a20" stroke-width="5" fill="none"/>`:`<path d="M${x} ${y-r+3} l2 -10" stroke="#6b4a1e" stroke-width="4"/><path d="M${x+2} ${y-r-4} q14 -10 22 0 q-12 8 -22 0Z" fill="#5aa832"/>`}`;
+}
+function basket(x,y,type,w=200){
+  const sm = FRUIT[type][0]==='berry'; let pile='';
+  const rows = sm ? [[-60,-40,-20,0,20,40,60],[-50,-30,-10,10,30,50],[-30,-10,10,30],[-10,10]] : [[-60,-20,20,60],[-40,0,40],[-20,20]];
+  rows.forEach((r,i)=>r.forEach(dx=>{ pile += oneFruit(type, x+dx*(w/200)+rnd(-3,3), y-(sm?10+i*16:16+i*30), 1); }));
+  return `<g filter="url(#fSh)">${pile}<path d="M${x-w/2} ${y} L${x+w/2} ${y} L${x+w/2-22} ${y+92} L${x-w/2+22} ${y+92}Z" fill="#c58b4a" stroke="#7a4e24" stroke-width="4"/>
+  ${[22,44,66].map(dy=>`<path d="M${x-w/2+dy*.24+4} ${y+dy} H${x+w/2-dy*.24-4}" stroke="#8f5f2f" stroke-width="3"/>`).join('')}
+  ${[-60,-20,20,60].map(dx=>`<path d="M${x+dx*(w/200)} ${y+4} L${x+dx*(w/200)*.85} ${y+88}" stroke="#8f5f2f" stroke-width="3"/>`).join('')}
+  <rect x="${x-w/2-6}" y="${y-8}" width="${w+12}" height="16" rx="8" fill="#a8733d" stroke="#7a4e24" stroke-width="3"/></g>`;
+}
+function tag(x,y,text,id=''){ const w = Math.max(110, text.length*19+30); return `<g ${id?`id="${id}"`:''} filter="url(#fSh)"><rect x="${x-w/2}" y="${y-28}" width="${w}" height="56" rx="12" fill="#fffdf3" stroke="#5a4632" stroke-width="3"/><circle cx="${x-w/2+14}" cy="${y}" r="5" fill="#5a4632"/><text x="${x+8}" y="${y+11}" text-anchor="middle" font-size="32" font-weight="800" fill="#2a2118">${text}</text></g>`; }
+function hangingScale(){
+  const C=195; let ticks=''; for(let i=0;i<=20;i++){ const a=(-150+i*15)*Math.PI/180, r1 = i%2?78:70, r2=88; ticks+=`<line x1="${450+Math.sin(a)*r1}" y1="${C-Math.cos(a)*r1}" x2="${450+Math.sin(a)*r2}" y2="${C-Math.cos(a)*r2}" stroke="#333" stroke-width="${i%2?2:4}"/>`; if(i%4===0) ticks+=`<text x="${450+Math.sin(a)*56}" y="${C+7-Math.cos(a)*56}" text-anchor="middle" font-size="17" font-weight="700" fill="#333">${i*50}</text>`; }
+  return `<path d="M450 0V${C-107}" stroke="#555" stroke-width="6"/><g filter="url(#fSh)"><circle cx="450" cy="${C}" r="108" fill="#d23b2d"/><circle cx="450" cy="${C}" r="96" fill="#fffef8"/>${ticks}<text x="450" y="${C+87}" text-anchor="middle" font-size="19" font-weight="900" fill="#d23b2d">grams</text>
+  <g id="needle" style="transform-origin:450px ${C}px;transform:rotate(-150deg)"><path d="M446 ${C+5} L450 ${C-85} L454 ${C+5}Z" fill="#222"/></g><circle cx="450" cy="${C}" r="10" fill="#222"/></g>
+  <path d="M450 ${C+108} V${C+135} M450 ${C+135} L330 ${C+220} M450 ${C+135} L570 ${C+220} M450 ${C+135} V${C+220}" stroke="#777" stroke-width="3"/><path d="M310 ${C+220} Q450 ${C+265} 590 ${C+220}Z" fill="url(#gMetal)" stroke="#7d868f" stroke-width="3"/>`;
+}
+function bottle(x,y,label,col){ return `<g filter="url(#fSh)"><rect x="${x-18}" y="${y-210}" width="36" height="40" rx="6" fill="#ddd"/><path d="M${x-50} ${y} V${y-130} Q${x-50} ${y-170} ${x-18} ${y-175} H${x+18} Q${x+50} ${y-170} ${x+50} ${y-130} V${y}Z" fill="#eaf6fb" stroke="#8fb3c4" stroke-width="3"/><path d="M${x-46} ${y-4} V${y-100} H${x+46} V${y-4}Z" fill="${col}" opacity=".9"/><rect x="${x-50}" y="${y-140}" width="100" height="34" fill="#fff" stroke="#8fb3c4" stroke-width="2"/><text x="${x}" y="${y-116}" text-anchor="middle" font-size="18" font-weight="800">${label}</text></g>`; }
+function pitcher(){ let s=''; for(let i=1;i<=10;i++){ const y = 560 - i*34; s+=`<line x1="${i%5?375:365}" y1="${y}" x2="392" y2="${y}" stroke="#2a5a7a" stroke-width="${i%5?2:4}"/>`; if(i%2===0) s+=`<text x="398" y="${y+6}" font-size="17" font-weight="800" fill="#2a5a7a">${i*100}</text>`; }
+  return `<g filter="url(#fSh)"><path d="M360 200 H540 L560 225 V560 Q560 590 530 590 H370 Q340 590 340 560 V225Z" fill="#eaf6fb" stroke="#7fa6bb" stroke-width="5"/><path d="M560 250 Q620 260 615 330 Q610 400 560 410" fill="none" stroke="#7fa6bb" stroke-width="14"/>
+  <clipPath id="cpP"><path d="M362 202 H538 L557 226 V560 Q557 587 530 587 H370 Q343 587 343 560 V226Z"/></clipPath><rect id="jug" clip-path="url(#cpP)" x="340" y="590" width="225" height="0" fill="#f7e26b" opacity=".9"/>${s}<rect x="345" y="210" width="20" height="370" fill="url(#gGlass)"/><text x="450" y="185" text-anchor="middle" font-size="22" font-weight="900" fill="#2a5a7a">milliliters (mL)</text></g>`; }
+
+/* water tank (volume subtraction) */
+function tankScene(it){
+  const x0=230,x1=630,bot=600,H=440, y=v=>bot - v/it.cap*H; let ticks='';
+  const step = it.cap>=800?100:(it.cap>=400?50:25);
+  for(let v=0; v<=it.cap; v+=step){ const major = v%100===0; ticks+=`<line x1="${x1}" y1="${y(v)}" x2="${x1+(major?28:16)}" y2="${y(v)}" stroke="#1f4e6e" stroke-width="${major?4:2}"/>`; if(major) ticks+=`<text x="${x1+34}" y="${y(v)+7}" font-size="20" font-weight="800" fill="#1f4e6e">${v}</text>`; }
+  return `${photo('bg_backyard')}<rect x="${x1+6}" y="${bot-H-14}" width="92" height="${H+70}" rx="12" fill="#fffdf7" opacity=".9"/>
+  <g><path d="M60 0 V90 Q60 120 90 120 H190" fill="none" stroke="#2f9e62" stroke-width="22" stroke-linecap="round"/><rect x="180" y="104" width="64" height="32" rx="8" fill="#888"/>
+  <rect id="stream" x="226" y="136" width="18" height="0" fill="#58b9ea" opacity=".85"/></g>
+  <rect x="${x0-18}" y="${bot-H-60}" width="${x1-x0+36}" height="${H+70}" rx="10" fill="none" stroke="#5b6c75" stroke-width="10"/>
+  <clipPath id="cpT"><rect x="${x0-14}" y="${bot-H-56}" width="${x1-x0+28}" height="${H+56}"/></clipPath>
+  <g clip-path="url(#cpT)"><rect id="water" x="${x0-14}" y="${y(it.cur)}" width="${x1-x0+28}" height="${bot-y(it.cur)}" fill="url(#gWater)"/><path id="wave" d="" fill="#8ad8f7" opacity=".7"/></g>
+  <rect x="${x0-14}" y="${bot-H-56}" width="${x1-x0+28}" height="${H+56}" fill="url(#gGlass)"/>
+  <line x1="${x0-30}" y1="${bot-H}" x2="${x1+10}" y2="${bot-H}" stroke="#d9534f" stroke-width="5" stroke-dasharray="16 10"/>
+  <g filter="url(#fSh)"><rect x="${x0-14}" y="${bot-H-112}" width="250" height="46" rx="10" fill="#d9534f"/><text x="${x0+111}" y="${bot-H-80}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">FULL = ${fmtN(it.cap)} L</text></g>
+  ${ticks}<text x="${x1+30}" y="${bot+40}" font-size="20" font-weight="800" fill="#1f4e6e">liters</text>
+  <g id="spill" opacity="0"><path d="M${x0-16} ${bot-H-40} q-30 60 -20 260" stroke="#58b9ea" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M${x1+16} ${bot-H-40} q30 60 20 260" stroke="#58b9ea" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="180" cy="640" rx="90" ry="16" fill="#58b9ea" opacity=".7"/><ellipse cx="690" cy="640" rx="90" ry="16" fill="#58b9ea" opacity=".7"/></g>
+  <g filter="url(#fSh)"><rect x="14" y="230" width="190" height="104" rx="14" fill="#fffdf3" stroke="#5a4632" stroke-width="3"/><text x="109" y="262" text-anchor="middle" font-size="${it.cont.length>13?16:19}" font-weight="800" fill="#5a4632">${it.cont}</text><text x="109" y="310" text-anchor="middle" font-size="36" font-weight="900" fill="#1f7fc0">${fmtN(it.cur)} L</text></g>
+  <text id="tankMsg" x="430" y="660" text-anchor="middle" font-size="30" font-weight="900" fill="#1f4e6e"></text>`;
+}
+function setWave(level, it){ const x0=216,x1=644,bot=600,H=440, yy = bot - level/it.cap*H; const w=$('water'), wv=$('wave'); if(!w) return; w.setAttribute('y', yy); w.setAttribute('height', Math.max(0,bot-yy+20));
+  let d=`M${x0} ${yy}`; for(let x=x0;x<=x1;x+=40) d+=` q10 -8 20 0 t20 0`; d+=` V${yy+10} H${x0}Z`; wv.setAttribute('d', d); }
+
+/* bakery */
+function loaf(x,y,s,label,id){ return `<g ${id?`id="${id}"`:''} filter="url(#fSh)"><path d="M${x-80*s} ${y} Q${x-86*s} ${y-70*s} ${x} ${y-74*s} Q${x+86*s} ${y-70*s} ${x+80*s} ${y} Q${x} ${y+14*s} ${x-80*s} ${y}Z" fill="url(#gLoaf)" stroke="#6e3a10" stroke-width="3"/>
+  ${[-40,0,40].map(dx=>`<path d="M${x+dx*s-18*s} ${y-40*s} q18 -16 36 0" stroke="#f4c27c" stroke-width="${6*s}" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="${x-30*s}" cy="${y-50*s}" rx="${22*s}" ry="${8*s}" fill="#fff" opacity=".18"/></g>${tag(x, y+48, label)}`; }
+function bakeryScene(it){
+  let loaves=''; const xs = it.n===3?[130,300,470]:[160,360];
+  xs.forEach((x,i)=>loaves+=cut('loaf_small',x,560,175,112)+tag(x,600,fmtN(it.a)+' g'));
+  loaves += cut('loaf_large',it.n===3?700:650,560,300,124)+tag(it.n===3?700:650,600,fmtN(it.b)+' g');
+  return `${photo('bg_bakery')}<g filter="url(#fSh)"><rect x="250" y="18" width="400" height="58" rx="14" fill="#5a3a22"/><text x="450" y="58" text-anchor="middle" font-size="30" font-weight="900" fill="#f6d9a6" letter-spacing="3">${it.who.toUpperCase()}'S BAKERY</text></g>
+  <g filter="url(#fSh)"><rect x="300" y="160" width="300" height="150" rx="18" fill="#e9edf0" stroke="#8a949c" stroke-width="4"/><rect x="330" y="186" width="240" height="78" rx="10" fill="#15211b"/><text id="scaleTxt" x="450" y="244" text-anchor="middle" font-family="Courier New, monospace" font-size="46" font-weight="900" fill="#7dffb0">? g</text><text x="450" y="292" text-anchor="middle" font-size="18" font-weight="800" fill="#5b666e">TOTAL DOUGH</text></g>
+  ${loaves}`;
+}
+
+/* measuring tools + objects */
+const OBJ = {
+  bathtub: () => `<g filter="url(#fSh)"><path d="M210 300 H690 Q690 430 600 450 H300 Q210 430 210 300Z" fill="#fbfbfb" stroke="#9aa5ad" stroke-width="6"/><rect x="196" y="286" width="508" height="26" rx="13" fill="#e6eaee" stroke="#9aa5ad" stroke-width="5"/><path d="M220 314 H680 Q676 340 670 350 H230 Q224 340 220 314Z" fill="#7fd0f3"/><path d="M290 448 l-22 50 h34 l10 -46M610 448 l22 50 h-34 l-10 -46" fill="#c8a24a" stroke="#8a6a20" stroke-width="3"/><path d="M640 286 V210 Q640 190 620 190 H600" fill="none" stroke="#b9c1c8" stroke-width="16" stroke-linecap="round"/><circle cx="600" cy="196" r="10" fill="#b9c1c8"/></g>`,
+  worm: () => `<rect x="120" y="380" width="660" height="120" rx="60" fill="#8a5a33" opacity=".35"/><g filter="url(#fSh)"><path d="M250 400 C300 330 360 330 400 380 S500 440 540 380 S630 320 660 360" fill="none" stroke="#e48a9a" stroke-width="44" stroke-linecap="round"/>${[300,350,420,470,560,610].map((x,i)=>`<path d="M${x} ${i%2?395:352} v30" stroke="#c96b7c" stroke-width="4"/>`).join('')}<circle cx="670" cy="352" r="5" fill="#2a2118"/></g>`,
+  desk: () => `<g filter="url(#fSh)"><rect x="200" y="260" width="500" height="40" rx="8" fill="#b97a3f" stroke="#6e4624" stroke-width="4"/><rect x="220" y="300" width="22" height="200" fill="#8a5a2e"/><rect x="658" y="300" width="22" height="200" fill="#8a5a2e"/><rect x="460" y="300" width="198" height="110" fill="#a56a35" stroke="#6e4624" stroke-width="4"/><rect x="478" y="320" width="162" height="34" rx="4" fill="#b97a3f" stroke="#6e4624" stroke-width="3"/><circle cx="559" cy="337" r="6" fill="#e8d6b0"/><rect x="478" y="362" width="162" height="34" rx="4" fill="#b97a3f" stroke="#6e4624" stroke-width="3"/><circle cx="559" cy="379" r="6" fill="#e8d6b0"/><rect x="250" y="226" width="120" height="34" rx="4" fill="#2f7fc1"/><rect x="262" y="200" width="104" height="26" rx="4" fill="#d9534f"/></g>`,
+  juicebox: () => `<g filter="url(#fSh)"><path d="M360 220 L540 220 L560 240 V470 H380 L360 450Z" fill="#f39a24" stroke="#a85f05" stroke-width="5"/><path d="M540 220 L560 240 V470 L540 450Z" fill="#c66a05"/><rect x="380" y="290" width="140" height="110" rx="12" fill="#fff6e3"/><circle cx="430" cy="345" r="26" fill="#f39a24"/><circle cx="472" cy="338" r="22" fill="#7cb342"/><text x="450" y="390" text-anchor="middle" font-size="20" font-weight="900" fill="#a85f05">JUICE</text><path d="M500 222 L520 120 L560 110" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M500 222 L520 120 L560 110" fill="none" stroke="#e54b4b" stroke-width="4" stroke-dasharray="10 10"/></g>`,
+  paperclip: () => `<g filter="url(#fSh)" transform="rotate(-20 450 350)"><path d="M380 300 V430 Q380 470 420 470 Q460 470 460 430 V280 Q460 250 430 250 Q400 250 400 280 V420 Q400 440 420 440 Q440 440 440 420 V310" fill="none" stroke="#9aa5ad" stroke-width="12" stroke-linecap="round"/><path d="M380 300 V430 Q380 470 420 470 Q460 470 460 430 V280 Q460 250 430 250 Q400 250 400 280 V420 Q400 440 420 440 Q440 440 440 420 V310" fill="none" stroke="#e9eef2" stroke-width="4" stroke-linecap="round"/></g>`,
+  bus: () => `<g filter="url(#fSh)"><rect x="110" y="250" width="680" height="200" rx="26" fill="#f6c21c" stroke="#a37d05" stroke-width="5"/><rect x="110" y="380" width="680" height="16" fill="#2a2118"/>${[150,250,350,450,550].map(x=>`<rect x="${x}" y="275" width="80" height="70" rx="8" fill="#bfe6f7" stroke="#a37d05" stroke-width="3"/>`).join('')}<rect x="680" y="275" width="90" height="140" rx="8" fill="#bfe6f7" stroke="#a37d05" stroke-width="3"/><text x="360" y="372" text-anchor="middle" font-size="28" font-weight="900" fill="#2a2118">SCHOOL BUS</text>${[230,660].map(x=>`<circle cx="${x}" cy="455" r="44" fill="#2a2118"/><circle cx="${x}" cy="455" r="18" fill="#9aa5ad"/>`).join('')}</g>`,
+  watermelon: () => `<g filter="url(#fSh)"><ellipse cx="450" cy="360" rx="210" ry="140" fill="#2f8a3a" stroke="#1d5c25" stroke-width="5"/>${[-150,-90,-30,30,90,150].map(dx=>`<path d="M${450+dx} 224 Q${450+dx*1.25} 360 ${450+dx} 496" stroke="#1d5c25" stroke-width="16" fill="none" opacity=".75"/>`).join('')}<ellipse cx="380" cy="290" rx="70" ry="26" fill="#fff" opacity=".18"/></g>`,
+  crayon: () => `<g filter="url(#fSh)" transform="rotate(-12 450 350)"><rect x="300" y="320" width="260" height="60" rx="6" fill="#2f7fc1"/><path d="M560 320 L640 350 L560 380Z" fill="#2f7fc1"/><path d="M620 343 L640 350 L620 357Z" fill="#1d5688"/><rect x="340" y="320" width="170" height="60" fill="#fff6e3" stroke="#1d5688" stroke-width="3"/><text x="425" y="360" text-anchor="middle" font-size="24" font-weight="900" fill="#1d5688">BLUE</text><rect x="290" y="318" width="14" height="64" rx="4" fill="#1d5688"/></g>`,
+  spoon: () => `<g filter="url(#fSh)"><path d="M480 360 L740 440" stroke="#b9c1c8" stroke-width="26" stroke-linecap="round"/><path d="M480 360 L740 440" stroke="#e9eef2" stroke-width="8" stroke-linecap="round"/><ellipse cx="400" cy="335" rx="110" ry="70" fill="url(#gMetal)" stroke="#8a949c" stroke-width="5"/><ellipse cx="400" cy="335" rx="80" ry="46" fill="#6b3b14"/><ellipse cx="380" cy="322" rx="30" ry="10" fill="#fff" opacity=".3"/></g><text x="450" y="520" text-anchor="middle" font-size="26" font-weight="800" fill="#5a4632">vanilla</text>`,
+  apple: () => `<g filter="url(#fSh)"><path d="M450 260 C380 220 300 260 310 350 C320 440 390 480 450 455 C510 480 580 440 590 350 C600 260 520 220 450 260Z" fill="#d63a2f" stroke="#9c1f17" stroke-width="5"/><ellipse cx="390" cy="320" rx="30" ry="46" fill="#fff" opacity=".22"/><path d="M450 262 Q446 220 462 196" stroke="#6b4a1e" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M462 214 q40 -30 70 -6 q-34 26 -70 6Z" fill="#5aa832"/></g>`,
+  pool: () => `<g filter="url(#fSh)"><path d="M140 330 H760 V470 H140Z" fill="#7fd0f3" stroke="#2f7fc1" stroke-width="6"/><path d="M140 330 H760" stroke="#fff" stroke-width="10"/><path d="M180 380 q30 -10 60 0 t60 0 t60 0 M480 420 q30 -10 60 0 t60 0" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/><path d="M700 330 V250 M740 330 V250 M700 280 H740 M700 305 H740" stroke="#9aa5ad" stroke-width="8"/></g>`
+};
+/* Measuring tools drawn to scale: ruler 0–15 cm (20 px = 1 cm, mm ticks), cup 0–500 mL (50 mL steps), kitchen scale in grams */
+function rulerSVG(x,y){ const cm=20; let t=`<rect x="${x}" y="${y}" width="${15*cm+24}" height="56" rx="4" fill="#f4d35e" stroke="#b08a1c" stroke-width="2"/><rect x="${x}" y="${y}" width="${15*cm+24}" height="10" fill="#fff" opacity=".25"/>`;
+  for(let mm=0; mm<=150; mm++){ const X=x+12+mm*cm/10, h = mm%10===0?22:mm%5===0?15:9; t+=`<line x1="${X}" y1="${y}" x2="${X}" y2="${y+h}" stroke="#2a2118" stroke-width="${mm%10===0?1.8:1}"/>`;
+    if(mm%10===0) t+=`<text x="${X}" y="${y+40}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2118">${mm/10}</text>`; }
+  return t+`<text x="${x+15*cm+14}" y="${y+52}" text-anchor="end" font-size="10" font-weight="800" fill="#6b5410">cm</text>`; }
+function cupSVG(x,y){ /* inner height 120 px for 500 mL, so 24 px = 100 mL */ const H=120, top=y, bot=y+H; let t='';
+  t+=`<path d="M${x} ${top-14} H${x+96} L${x+92} ${bot} Q${x+92} ${bot+8} ${x+84} ${bot+8} H${x+12} Q${x+4} ${bot+8} ${x+4} ${bot} Z" fill="#eef7fb" fill-opacity=".85" stroke="#7fa6bb" stroke-width="3"/>`;
+  t+=`<path d="M${x+5} ${bot-60} H${x+91} L${x+92} ${bot} Q${x+92} ${bot+6} ${x+84} ${bot+6} H${x+12} Q${x+4} ${bot+6} ${x+4} ${bot} Z" fill="#7fd0f3" opacity=".85"/>`;
+  for(let ml=50; ml<=500; ml+=50){ const Y=bot-ml/500*H, big=ml%100===0; t+=`<line x1="${x+8}" y1="${Y}" x2="${x+(big?34:22)}" y2="${Y}" stroke="#1f4e6e" stroke-width="${big?2.2:1.4}"/>`; if(big) t+=`<text x="${x+38}" y="${Y+4}" font-size="11" font-weight="800" fill="#1f4e6e">${ml}</text>`; }
+  t+=`<text x="${x+70}" y="${top+8}" font-size="11" font-weight="800" fill="#1f4e6e">mL</text><path d="M${x+96} ${top} q26 4 24 36 q-2 26 -26 30" fill="none" stroke="#7fa6bb" stroke-width="8"/><rect x="${x+6}" y="${top-12}" width="10" height="${H+14}" fill="#fff" opacity=".35"/>`;
+  return t; }
+function kscaleSVG(x,y){ return `<path d="M${x-10} ${y} Q${x+90} ${y+18} ${x+190} ${y}" fill="url(#gMetal)" stroke="#8a949c" stroke-width="3"/><rect x="${x}" y="${y+10}" width="180" height="58" rx="14" fill="#e9edf0" stroke="#8a949c" stroke-width="3"/>
+  <rect x="${x+40}" y="${y+22}" width="100" height="32" rx="5" fill="#15211b"/><text x="${x+130}" y="${y+46}" text-anchor="end" font-family="Courier New, monospace" font-size="22" font-weight="900" fill="#7dffb0">0 g</text><circle cx="${x+20}" cy="${y+38}" r="6" fill="#c8d0d6"/><circle cx="${x+160}" cy="${y+38}" r="6" fill="#c8d0d6"/>`; }
+const TOOLS = { length: rulerSVG(30,600), mass: kscaleSVG(380,590), volume: cupSVG(700,548) };
+const OBJBOX = {bus:[680,215], spoon:[520,140], paperclip:[300,230], juicebox:[190,280], crayon:[420,285], watermelon:[400,290], pool:[560,390]};
+function toolScene(it){
+  const [w,h] = OBJBOX[it.obj] || [500,320];
+  return `${photo('bg_workbench')}<ellipse cx="450" cy="${470}" rx="${w*.55}" ry="26" fill="#000" opacity=".18"/>${cut('obj_'+it.obj,450,480,w,h)}
+  ${it.obj==='spoon'?`<text x="450" y="520" text-anchor="middle" font-size="24" font-weight="800" fill="#5a4632">vanilla</text>`:''}
+  <g id="tool_length">${TOOLS.length}</g><g id="tool_mass">${TOOLS.mass}</g><g id="tool_volume">${TOOLS.volume}</g>
+  <text id="toolLab" x="450" y="600" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" stroke="#2a2118" stroke-width="6" paint-order="stroke"></text>`;
+}
+
+/* clock */
+function clockScene(){
+  const cx=450, cy=360, r=230; let ticks='', nums='', ring='';
+  for(let i=0;i<60;i++){ const a=i*6*Math.PI/180, big=i%5===0; ticks+=`<line x1="${cx+Math.sin(a)*(r-(big?26:14))}" y1="${cy-Math.cos(a)*(r-(big?26:14))}" x2="${cx+Math.sin(a)*(r-4)}" y2="${cy-Math.cos(a)*(r-4)}" stroke="#2a2118" stroke-width="${big?6:2.5}" stroke-linecap="round"/>`; }
+  for(let n=1;n<=12;n++){ const a=n*30*Math.PI/180; nums+=`<text x="${cx+Math.sin(a)*(r-62)}" y="${cy-Math.cos(a)*(r-62)+17}" text-anchor="middle" font-size="50" font-weight="800" fill="#2a2118">${n}</text>`;
+    ring+=`<g><circle cx="${cx+Math.sin(a)*(r+30)}" cy="${cy-Math.cos(a)*(r+30)}" r="22" fill="#2f7fc1"/><text x="${cx+Math.sin(a)*(r+30)}" y="${cy-Math.cos(a)*(r+30)+8}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${n===12?'0':n*5}</text></g>`; }
+  return `${photo('bg_clocktower')}<rect width="900" height="700" fill="#1d1408" opacity=".3"/>
+  <circle cx="${cx}" cy="${cy}" r="${r+56}" fill="#4a3b2c" opacity=".35"/>
+  <g filter="url(#fSh)"><circle cx="${cx}" cy="${cy}" r="${r+14}" fill="url(#gBrass)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fffdf3"/></g>${ticks}${nums}
+  <g id="ring" opacity="0" style="transition:opacity .5s">${ring}</g>
+  <g id="hHand" style="transform-origin:${cx}px ${cy}px"><rect x="${cx-9}" y="${cy-130}" width="18" height="150" rx="9" fill="#2a2118"/><rect x="${cx-30}" y="${cy-150}" width="60" height="190" fill="transparent" data-hand="h"/></g>
+  <g id="mHand" style="transform-origin:${cx}px ${cy}px"><rect x="${cx-5}" y="${cy-205}" width="10" height="225" rx="5" fill="#2f7fc1"/><rect x="${cx-26}" y="${cy-215}" width="52" height="240" fill="transparent" data-hand="m"/></g>
+  <circle cx="${cx}" cy="${cy}" r="16" fill="#2a2118"/><circle cx="${cx}" cy="${cy}" r="6" fill="#f2b84b"/>
+  <g id="handKey" font-size="20" font-weight="800"><rect x="18" y="620" width="270" height="64" rx="14" fill="#fffdf3" opacity=".94"/><rect x="34" y="640" width="46" height="12" rx="6" fill="#2a2118"/><text x="90" y="652" fill="#2a2118">short = hour</text><rect x="34" y="664" width="66" height="8" rx="4" fill="#2f7fc1"/><text x="110" y="674" fill="#1d5688">long = minutes</text></g>`;
+}
+function setHands(hDeg, mDeg){ $('hHand').style.transform = `rotate(${hDeg}deg)`; $('mHand').style.transform = `rotate(${mDeg}deg)`; }
+
+/* swim + number line */
+function swimScene(it){
+  return `<rect width="900" height="700" fill="#e6f3f8"/>${photo('bg_pool',0,700)}
+  <g filter="url(#fSh)"><rect x="520" y="22" width="350" height="${it.back?150:150}" rx="16" fill="#1b2026" stroke="#555b61" stroke-width="6"/>
+  <text x="545" y="70" font-size="24" font-weight="800" fill="#f2b84b">${it.back?'FINISHED':'STARTED'}</text><text x="845" y="72" text-anchor="end" font-family="Courier New, monospace" font-size="44" font-weight="900" fill="#7dffb0">${fmtT(it.known)}</text>
+  <text x="545" y="128" font-size="24" font-weight="800" fill="#f2b84b">SWAM</text><text x="845" y="130" text-anchor="end" font-family="Courier New, monospace" font-size="44" font-weight="900" fill="#7dffb0">${it.dur} min</text></g>
+  <rect x="20" y="330" width="860" height="350" rx="22" fill="#fffdf7" stroke="#d9c9ac" stroke-width="3"/>
+  <text x="450" y="372" text-anchor="middle" font-size="24" font-weight="900" fill="#7a6a58">Number line: tap the jump buttons to ${it.back?'count back':'count forward'}</text>
+  <g id="nl"></g>`;
+}
+const NL = {
+  t0:0, t1:60, jumps:[], pos:0, start:0,
+  x(t){ return 70 + (t-this.t0)/60*760; },
+  init(t0, start){ this.t0=t0; this.t1=t0+60; this.start=start; this.pos=start; this.jumps=[]; this.draw(); },
+  jump(d){ const p = this.pos + d; if(p<this.t0 || p>this.t1) return false; this.jumps.push([this.pos,p,d]); this.pos=p; this.draw(); return true; },
+  undo(){ const j=this.jumps.pop(); if(j) this.pos=j[0]; this.draw(); },
+  clear(){ this.jumps=[]; this.pos=this.start; this.draw(); },
+  draw(){
+    const g=$('nl'); if(!g) return; const Y=590; let s=`<line x1="50" y1="${Y}" x2="850" y2="${Y}" stroke="#2a2118" stroke-width="5"/>`;
+    for(let t=this.t0; t<=this.t1; t+=5){ const x=this.x(t), m=minOf(t), big=m%15===0; s+=`<line x1="${x}" y1="${Y-(big?16:10)}" x2="${x}" y2="${Y+(big?16:10)}" stroke="#2a2118" stroke-width="${big?4:2}"/><text x="${x}" y="${Y+44}" text-anchor="middle" font-size="${big?21:17}" font-weight="${big?900:700}" fill="${big?'#2a2118':'#7a6a58'}">${fmtT(t)}</text>`; }
+    for(let t=this.t0; t<=this.t1; t++){ if(t%5) s+=`<line x1="${this.x(t)}" y1="${Y-5}" x2="${this.x(t)}" y2="${Y+5}" stroke="#7a6a58" stroke-width="1.5"/>`; }
+    this.jumps.forEach(([a,b,d],i)=>{ const xa=this.x(a), xb=this.x(b), h=Math.min(150, 40+Math.abs(xb-xa)*.5); s+=`<path d="M${xa} ${Y-6} Q${(xa+xb)/2} ${Y-h} ${xb} ${Y-6}" fill="none" stroke="#2f7fc1" stroke-width="5"/><path d="M${xb} ${Y-6} l${d<0?10:-10} -14 M${xb} ${Y-6} l${d<0?16:-16} 4" stroke="#2f7fc1" stroke-width="5" stroke-linecap="round"/><rect x="${(xa+xb)/2-34}" y="${Y-h/2-38}" width="68" height="34" rx="10" fill="#2f7fc1"/><text x="${(xa+xb)/2}" y="${Y-h/2-13}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${d>0?'+':'−'}${Math.abs(d)}</text>`; });
+    const xs=this.x(this.start), xp=this.x(this.pos);
+    s+=`<circle cx="${xs}" cy="${Y}" r="12" fill="#d9534f"/><text x="${xs}" y="${Y-26}" text-anchor="middle" font-size="18" font-weight="900" fill="#d9534f">${this.jumps.length?'':'start here'}</text>`;
+    if(this.jumps.length) s+=`<circle cx="${xp}" cy="${Y}" r="14" fill="#f2b84b" stroke="#a87a2a" stroke-width="4"/><rect x="${Math.min(760,Math.max(40,xp-56))}" y="${Y+58}" width="112" height="38" rx="10" fill="#f2b84b"/><text x="${Math.min(816,Math.max(96,xp))}" y="${Y+85}" text-anchor="middle" font-size="22" font-weight="900">land: ${fmtT(this.pos)}</text>`;
+    g.innerHTML = s;
+  }
+};
+
+/* =====================================================================
+   WIDGETS (answer inputs on the right-hand card)
+   ===================================================================== */
+function numUnitUI(units){ return `<div><div class="lab">Your answer</div><input id="num" class="num" inputmode="numeric" autocomplete="off" placeholder="?"></div>
+  <div><div class="lab">Label it with a unit</div><div class="chips" id="units">${units.map(u=>`<button class="chip" data-u="${u}">${UNAME[u]} (${u})</button>`).join('')}</div></div>`; }
+function bindChips(container, sel, onPick){ container.querySelectorAll(sel).forEach(b=>b.onclick=()=>{ sfx.tap(); container.querySelectorAll(sel).forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); if(onPick) onPick(b); }); }
+function readNumUnit(){ const raw = $('num').value.replace(/[, ]/g,''); const u = document.querySelector('#units .sel');
+  if(!raw) return {missing:'Type a number first.'}; if(!/^\d+$/.test(raw)) return {missing:'Use only digits for your number.'};
+  if(!u) return {missing:'Your number needs a label! Tap a unit.'}; return {num:+raw, unit:u.dataset.u}; }
+function timeUI(prefix='', lab='Type the time'){ return `<div><div class="lab">${lab}</div><div class="lcd"><input id="${prefix}hh" inputmode="numeric" maxlength="2" placeholder="--" autocomplete="off"><span>:</span><input id="${prefix}mm" inputmode="numeric" maxlength="2" placeholder="--" autocomplete="off"></div></div>`; }
+function bindTime(prefix=''){ const h=$(prefix+'hh'), m=$(prefix+'mm'); h.oninput=()=>{ h.value=h.value.replace(/\D/g,''); if(h.value.length===2 || (h.value.length===1 && +h.value>1)) m.focus(); }; m.oninput=()=>{ m.value=m.value.replace(/\D/g,''); }; m.onkeydown=e=>{ if(e.key==='Backspace' && !m.value) h.focus(); }; }
+function readTime(prefix=''){ const h=$(prefix+'hh').value, m=$(prefix+'mm').value;
+  if(!h || !m) return {missing:'Fill in the hour AND the minutes.'};
+  if(+h<1 || +h>12) return {missing:'The hour on a clock is a number from 1 to 12.'};
+  if(m.length<2) return {missing:'Minutes always use two digits. For example, 5 minutes is written :05.'};
+  return {h:+h, m:+m}; }
+
+/* =====================================================================
+   PROBLEM BANKS + checks + step-by-step coaches
+   Coach steps never state the final answer; students compute every piece.
+   ===================================================================== */
+const placeName = d => ({1:'ones',10:'tens',100:'hundreds',1000:'thousands'})[d];
+function placeOff(num, ans){ const d = Math.abs(num-ans); for(const p of [1000,100,10]) if(d===p || d===2*p) return p; return 0; }
+function noCarryAdd(a,b){ let r=0,p=1; while(a||b){ r+=((a%10+b%10)%10)*p; a=Math.floor(a/10); b=Math.floor(b/10); p*=10; } return r; }
+function noRegroupSub(a,b){ let r=0,p=1; while(a||b){ r+=Math.abs(a%10-b%10)*p; a=Math.floor(a/10); b=Math.floor(b/10); p*=10; } return r; }
+const dig = (n,p) => Math.floor(n/p)%10;
+
+function unitMsg(resp, unit, what){
+  if(UFAM[resp.unit]!==UFAM[unit]) return `Your number looks right, but check the label. ${UNAME[resp.unit]} measure ${UFAM[resp.unit]}. ${what} measured in <b>${UNAME[unit]}</b> in this problem, so that's the unit to use.`;
+  return `Your number looks right, but look at the unit again. The problem uses <b>${UNAME[unit]}</b>, not ${UNAME[resp.unit]}.`;
+}
+/* place-value addition coach (used by produce + bakery) */
+function addCoach(a, b, unit, unitWhat){
+  const steps=[]; let carry=0; const places = (a+b)>=1000 || a>=1000 || b>=1000 ? [1,10,100,1000] : [1,10,100];
+  places.forEach(p=>{
+    const da=dig(a,p), db=dig(b,p), c=carry, s=da+db+c, name=placeName(p);
+    if(p===1000 && da===0 && db===0 && c===0) return;
+    const expr = `${da} + ${db}${c?' + 1 (the ten you carried)':''}`.replace('(the ten','(the '+(p===1?'ten':p===10?'hundred':p===100?'thousand':'ten')).replace('the hundred you carried','the hundred you carried');
+    const carryWord = p===1?'ten':p===10?'hundred':'thousand';
+    steps.push({
+      q:`<b>${name[0].toUpperCase()+name.slice(1)} place:</b> ${fmtN(a)} has <b>${da}</b> ${name}. ${fmtN(b)} has <b>${db}</b> ${name}.${c?` You also carried <b>1</b> ${placeName(p)==='ones'?'':''}over from the last place.`:''}<br>What is ${da} + ${db}${c?' + 1':''}?`,
+      kind:'num', ans:s,
+      ok: s>=10 && p<1000 ? `Yes, ${s}! That's 1 ${carryWord} and ${s-10} ${name}. Write <b>${s-10}</b> in the ${name} place and carry the <b>1</b> over to the ${placeName(p*10)}.` : `Yes, ${s}! Write <b>${s}</b> in the ${name} place.`,
+      no: r => r===da+db && c ? `Close! Don't forget the 1 you carried over. Add it too.` : `Not quite. Start at ${Math.max(da,db)} and count on ${Math.min(da,db)+c} more.`,
+      help: da+db+c>=10 ? `Try making a ten: ${da} + ${10-da} = 10. How many are left from the ${db}${c?' + 1':''}? Add those to 10.` : `Use your fingers: start at ${da}, count up ${db+c}.`
+    });
+    carry = s>=10?1:0;
+  });
+  steps.push(unitStep(unit, unitWhat));
+  return {steps, end:`You found every place! Now write your digits together, biggest place first, and pick the unit. Type your answer.`};
+}
+function unitStep(unit, what){ const opts = shuffle(['g','kg','L','mL']).map(u=>UNAME[u]);
+  return {q:`Which unit goes with your answer? Look at the numbers in the problem: ${what}`, kind:'chips', opts, ans:UNAME[unit],
+    ok:`Right! The problem measures in ${UNAME[unit]}, so your answer gets labeled ${UNAME[unit]} too.`, no:()=>`Look back at the problem. What word or letter comes right after the numbers?`, help:`g = grams, kg = kilograms, L = liters, mL = milliliters.`}; }
+
+/* --- 1. Produce Stand: add mass / volume --- */
+const PRODUCE = [
+  {who:'Tariq', a:['apples',413], b:['oranges',298], u:'g'}, {who:'Rosa', a:['grapes',346], b:['strawberries',278], u:'g'},
+  {who:'Dev', a:['carrots',455], b:['potatoes',389], u:'g'}, {who:'Mia', a:['cherries',267], b:['blueberries',158], u:'g'},
+  {who:'Omar', a:['tomatoes',508], b:['peppers',296], u:'g'}, {who:'Kenji', a:['bananas',619], b:['pears',287], u:'g'},
+  {who:'Ana', a:['peaches',375], b:['plums',448], u:'g'}, {who:'Leo', a:['onions',534], b:['garlic',179], u:'g'},
+  {who:'Ava', a:['lemon juice',365], b:['water',487], u:'mL', drink:true}, {who:'Sam', a:['orange juice',258], b:['sparkling water',394], u:'mL', drink:true}
+];
+function genProduce(){
+  const g = pickN(PRODUCE.filter(p=>!p.drink),2), d = pickN(PRODUCE.filter(p=>p.drink),1);
+  return shuffle([...g, ...d]).map(p=>{
+    const A=p.a[1], B=p.b[1], ans=A+B, u=p.u;
+    const text = p.drink ? `${p.who} mixed <b>${fmtN(A)} mL</b> of ${p.a[0]} and <b>${fmtN(B)} mL</b> of ${p.b[0]} to make a drink. How much drink did ${p.who} make?`
+                         : `${p.who} bought <b>${fmtN(A)} g</b> of ${p.a[0]} and <b>${fmtN(B)} g</b> of ${p.b[0]}. What is the mass of the ${p.a[0]} and ${p.b[0]} together?`;
+    const what = p.drink ? `the drinks are measured in mL.` : `the fruit is weighed in g.`;
+    return {
+      text,
+      scene(){ return p.drink
+        ? photo('bg_lemonade')+pitcher()+cut(BOTTLE[p.a[0]],150,575,120,330)+cut(BOTTLE[p.b[0]],750,575,120,330)+tag(150,625,fmtN(A)+' mL')+tag(750,625,fmtN(B)+' mL')
+        : photo('bg_produce')+hangingScale()+`<g id="bA" style="transition:transform 1s;transform-origin:170px 560px">${cut(p.a[0],170,560,250,250)}</g><g id="bB" style="transition:transform 1s;transform-origin:730px 560px">${cut(p.b[0],730,560,250,250)}</g>`+tag(170,612,fmtN(A)+' g')+tag(730,612,fmtN(B)+' g'); },
+      ui(){ return numUnitUI(['g','kg','L','mL']); }, bind(){ bindChips($('units'),'.chip'); },
+      read: readNumUnit,
+      check(r){
+        if(r.num===ans && r.unit===u) return {ok:true, msg:`Yes! ${fmtN(A)} + ${fmtN(B)} = <b>${fmtN(ans)} ${u}</b>. ${p.drink?'The pitcher is full of':'The scale shows'} ${fmtN(ans)} ${UNAME[u]}.`};
+        if(r.num===ans) return {msg:unitMsg(r,u,p.drink?'The drinks are':'The fruit is'), tag:'units'};
+        if(r.num===noCarryAdd(A,B)) { const o = dig(A,1)+dig(B,1)>=10 ? `The ones add up to ${dig(A,1)+dig(B,1)}. That's more than 9, so it makes a new ten.` : `One of your places adds up to 10 or more.`;
+          return {msg:`Close! ${o} When a place adds up to 10 or more, you have to regroup (carry) to the next place.`, tag:'regroup-add'}; }
+        if(r.num===Math.abs(A-B)) return {msg:`That's the difference between them. The question asks for the mass <b>together</b>. "Together" means join the amounts, so add.`, tag:'op'};
+        const p0 = placeOff(r.num, ans); if(p0) return {msg:`So close! Check your <b>${placeName(p0)}</b> place again. Did you carry when you needed to?`, tag:'regroup-add'};
+        return {msg:`Not quite. Line up the hundreds, tens, and ones, then add one place at a time, starting with the ones.`, tag:'add'};
+      },
+      win(){ sfx.pour(); if(p.drink){ const j=$('jug'); tween(0, ans/1000*340, 1400, v=>{ j.setAttribute('y', 590-v); j.setAttribute('height', v); }); }
+        else { $('bA').style.transform='translate(215px,-115px) scale(.52)'; $('bB').style.transform='translate(-215px,-115px) scale(.52)';
+          setTimeout(()=>{ if(!$('needle')) return; $('needle').style.transition='transform 1.2s cubic-bezier(.3,1.6,.5,1)'; $('needle').style.transform=`rotate(${-150+300*Math.min(ans,1000)/1000}deg)`; }, 700); } },
+      coach(){ return addCoach(A,B,u,what); }
+    };
+  });
+}
+
+/* --- 2. Water Works: subtract volume (how many more) --- */
+const WATER = [
+  {who:'Tariq', cont:"Tariq's pool", cap:500, cur:267}, {who:'Rosa', cont:'fish tank', cap:400, cur:156}, {who:'Dev', cont:'water trough', cap:700, cur:389},
+  {who:'Mia', cont:'rain barrel', cap:300, cur:127}, {who:'Omar', cont:"Omar's pool", cap:900, cur:465}, {who:'Ana', cont:'hot tub', cap:800, cur:524},
+  {who:'Kenji', cont:'water tank', cap:500, cur:238}, {who:'Leo', cont:'big tank', cap:1000, cur:642}
+];
+function genWater(){
+  return pickN(WATER,3).map(w=>{
+    const ans = w.cap-w.cur, it = w;
+    const name = w.cont.startsWith(w.who) ? w.cont : `${w.who}'s ${w.cont}`;
+    const text = `${name[0].toUpperCase()+name.slice(1)} holds <b>${fmtN(w.cap)} L</b> of water. It has <b>${fmtN(w.cur)} L</b> in it right now. How many more liters should ${w.who} put in to fill it?`;
+    let level = w.cur;
+    const fillTo = (v, done) => { $('stream').setAttribute('height', 470); sfx.pour(); tween(level, v, 1300, x=>setWave(x,it), ()=>{ level=v; if(!$('stream')) return; $('stream').setAttribute('height',0); if(done) done(); }); };
+    return {
+      text,
+      scene(){ return tankScene({...w, cont: name.replace(/^\w/,c=>c.toUpperCase())}); }, after(){ level=w.cur; setWave(w.cur, it); $('spill').setAttribute('opacity',0); },
+      ui(){ return numUnitUI(['g','kg','L','mL']); }, bind(){ bindChips($('units'),'.chip'); }, read: readNumUnit,
+      check(r){
+        if(r.num===ans && r.unit==='L') return {ok:true, msg:`Yes! ${fmtN(w.cur)} + <b>${fmtN(ans)} L</b> = ${fmtN(w.cap)} L. It's full right to the line!`};
+        if(r.num===ans) return {msg:unitMsg(r,'L','Water is'), tag:'units'};
+        if(r.num===w.cap+w.cur) return {msg:`That's adding them. The tank already has some water. We need how many <b>more</b> to reach ${fmtN(w.cap)} L. Subtract, or count up from ${fmtN(w.cur)}.`, tag:'op'};
+        if(r.num===noRegroupSub(w.cap,w.cur)) return {msg:`Careful! In the ones place, you can't take ${dig(w.cur,1)} away from ${dig(w.cap,1)}. You need to regroup, or try counting up from ${fmtN(w.cur)} to ${fmtN(w.cap)} instead.`, tag:'regroup-sub'};
+        const p0 = placeOff(r.num, ans); if(p0) return {msg:`So close! Your <b>${placeName(p0)}</b> place is off. Did you regroup correctly? You can check by adding your answer to ${fmtN(w.cur)}. Do you get ${fmtN(w.cap)}?`, tag:'regroup-sub'};
+        return {msg:`Not quite. Check it: does ${fmtN(w.cur)} + your answer make exactly ${fmtN(w.cap)}? Try counting up from ${fmtN(w.cur)}.`, tag:'sub'};
+      },
+      miss(r){ if(!r || !r.num) return; const v = w.cur + r.num; const show = Math.min(v, w.cap*1.12);
+        fillTo(show, ()=>{ if(!$('spill')) return; if(v>w.cap){ $('spill').setAttribute('opacity',1); $('tankMsg').textContent='Too much! It overflowed!'; }
+                           else if(v<w.cap) $('tankMsg').textContent='Not full yet!';
+                           else $('tankMsg').textContent='';
+                           setTimeout(()=>{ if(!$('spill')) return; $('spill').setAttribute('opacity',0); $('tankMsg').textContent=''; tween(level, w.cur, 800, x=>setWave(x,it), ()=>level=w.cur); }, 1800); }); },
+      win(){ fillTo(w.cap, ()=>{ if($('tankMsg')) $('tankMsg').textContent='Full!'; }); },
+      coach(){
+        const nh = Math.ceil(w.cur/100)*100, nt = Math.ceil(w.cur/10)*10, j1 = nh-w.cur, j2 = w.cap-nh;
+        const steps = [
+          {q:`Let's count up from ${fmtN(w.cur)} to ${fmtN(w.cap)}. First, jump to the next hundred, <b>${fmtN(nh)}</b>.<br>How many from ${fmtN(w.cur)} to ${fmtN(nh)}?`, kind:'num', ans:j1,
+           ok:`Yes! ${fmtN(w.cur)} + ${j1} = ${fmtN(nh)}. That's your first jump.`, no:()=>`Not quite. Count up to the next ten first, then by tens to ${fmtN(nh)}.`,
+           help: nt!==w.cur ? `${fmtN(w.cur)} to ${fmtN(nt)} is ${nt-w.cur}. Then count by tens from ${fmtN(nt)} to ${fmtN(nh)}. Add those together.` : `Count by tens from ${fmtN(w.cur)} to ${fmtN(nh)}.`}
+        ];
+        if(j2>0) steps.push({q:`Now jump from <b>${fmtN(nh)}</b> to <b>${fmtN(w.cap)}</b>. How many is that?`, kind:'num', ans:j2,
+           ok:`Yes! That's your second jump: ${j2}.`, no:()=>`Count by hundreds from ${fmtN(nh)} to ${fmtN(w.cap)}.`, help:`Each hundred is one jump of 100. How many hundreds from ${fmtN(nh)} to ${fmtN(w.cap)}?`});
+        if(j2>0) steps.push({q:`Add your two jumps together: <b>${j1} + ${j2}</b> = ?`, kind:'num', ans:ans,
+           ok:`Yes! That's how far you counted up.`, no:()=>`Add the hundreds first, then the tens and ones.`, help:`${j2} + ${j1}: start at ${j2} and add the ${j1}.`});
+        steps.push(unitStep('L','the water is measured in L.'));
+        return {steps, end:`Great counting! The jumps you added tell how much more water is needed. Now type your answer with the unit.`};
+      }
+    };
+  });
+}
+
+/* --- 3. Bakery: two-step + equation --- */
+const BAKERY = [
+  {who:'Lucia', n:2, a:715, b:1050}, {who:'Omar', n:2, a:650, b:1200}, {who:'Rosa', n:2, a:825, b:950}, {who:'Dev', n:3, a:400, b:1250},
+  {who:'Mia', n:2, a:560, b:1340}, {who:'Kenji', n:2, a:375, b:1150}, {who:'Ana', n:2, a:480, b:1075}
+];
+const NUMW = {2:'2',3:'3'};
+function genBakery(){
+  const items=[];
+  pickN(BAKERY,2).forEach(k=>{
+    const tot = k.n*k.a + k.b; const story = `${k.who} made <b>${NUMW[k.n]} small loaves</b> of bread and used <b>${fmtN(k.a)} g</b> of dough for <b>each</b> small loaf. Then ${k.who} made <b>1 large loaf</b> with <b>${fmtN(k.b)} g</b> of dough.`;
+    const sc = () => bakeryScene(k);
+    items.push({
+      text: story + ` What is the total mass of all the dough?`, scene: sc,
+      ui(){ return numUnitUI(['g','kg','L','mL']); }, bind(){ bindChips($('units'),'.chip'); }, read: readNumUnit,
+      check(r){
+        if(r.num===tot && r.unit==='g') return {ok:true, msg:`Yes! ${Array(k.n).fill(fmtN(k.a)).join(' + ')} + ${fmtN(k.b)} = <b>${fmtN(tot)} g</b>.`};
+        if(r.num===tot) return {msg:unitMsg(r,'g','The dough is'), tag:'units'};
+        if(r.num===k.a+k.b) return {msg:`You counted only <b>one</b> small loaf. ${k.who} made ${k.n} small loaves, and each one used ${fmtN(k.a)} g.`, tag:'multistep'};
+        if(r.num===k.n*k.a) return {msg:`You added the small loaves. Don't forget the <b>large loaf</b> too!`, tag:'multistep'};
+        if(r.num===(k.n+1)*k.a || r.num===k.a+k.n*k.b) return {msg:`Look at which loaf used which amount. The <b>small</b> loaves used ${fmtN(k.a)} g each. The <b>large</b> loaf used ${fmtN(k.b)} g.`, tag:'multistep'};
+        const p0 = placeOff(r.num, tot); if(p0) return {msg:`Very close! Check your <b>${placeName(p0)}</b>. Did you regroup when a place got to 10 or more?`, tag:'regroup-add'};
+        return {msg:`Not quite. This problem has two steps: first add the small loaves, then add the large loaf.`, tag:'multistep'};
+      },
+      win(){ sfx.good(); const t=$('scaleTxt'); tween(0, tot, 1200, v=>t.textContent = fmtN(Math.round(v))+' g'); },
+      coach(){ return {steps:[
+        {q:`How many <b>small</b> loaves did ${k.who} make?`, kind:'num', ans:k.n, ok:`Yes, ${k.n}. Each one used ${fmtN(k.a)} g, so you'll add ${fmtN(k.a)} ${k.n} times.`, no:()=>`Read the first sentence again. Look for "small loaves."`, help:`Count the small loaves in the picture.`},
+        {q:`Step 1: add the small loaves.<br><b>${Array(k.n).fill(fmtN(k.a)).join(' + ')}</b> = ?`, kind:'num', ans:k.n*k.a, ok:`Yes! That's all the dough for the small loaves.`, no:()=>`Add the hundreds first, then the tens and ones. Watch for regrouping.`, help:`${fmtN(k.a)} is ${Math.floor(k.a/100)} hundreds and ${k.a%100}. Add all the hundreds, then all the ${k.a%100}s, then put them together.`},
+        {q:`Step 2: now add the large loaf.<br><b>${fmtN(k.n*k.a)} + ${fmtN(k.b)}</b> = ?`, kind:'num', ans:tot, ok:`Yes! Now you have every loaf.`, no:()=>`Break ${fmtN(k.b)} apart into thousands, hundreds, and tens. Add one part at a time.`, help:`Add ${fmtN(k.b - k.b%100)} first, then add ${k.b%100}.`},
+        unitStep('g','the dough is weighed in g.')
+      ], end:`You did both steps! Now type your total with the unit.`}; }
+    });
+    // equation
+    let toks=[];
+    const draw = () => { const e=$('eq'); e.innerHTML = toks.length ? toks.map((t,i)=>`<button class="tile ${t==='m'?'var':/[+−=]/.test(t)?'op':''}" data-i="${i}">${t}</button>`).join('') : `<span class="ph">Tap tiles below to build your equation. Tap a tile up here to remove it.</span>`; e.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{ sfx.tap(); toks.splice(+b.dataset.i,1); draw(); }); };
+    items.push({
+      text: story + ` Write an equation that shows this problem. Use the letter <b><i>m</i></b> to stand for the total mass.`, scene: sc,
+      ui(){ return `<div><div class="lab">Your equation</div><div class="eqline" id="eq"></div></div><div><div class="lab">Tiles</div><div class="chips" id="tray">${[fmtN(k.a),fmtN(k.b),fmtN(tot),'m','+','−','='].map(t=>`<button class="tile ${t==='m'?'var':/[+−=]/.test(t)?'op':''}" data-t="${t}">${t}</button>`).join('')}<button class="chip" id="eqClr">Clear</button></div></div>`; },
+      bind(){ toks=[]; draw(); $('tray').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{ sfx.tap(); if(toks.length<12){ toks.push(b.dataset.t); draw(); } }); $('eqClr').onclick=()=>{ toks=[]; draw(); }; },
+      read(){ if(!toks.length) return {missing:'Tap tiles to build your equation first.'}; return {toks:toks.slice()}; },
+      check(r){
+        const t=r.toks, eqs=t.filter(x=>x==='=').length;
+        if(eqs!==1) return {msg:`An equation needs exactly <b>one</b> equal sign (=) that shows both sides are the same amount.`, tag:'equation'};
+        const L=t.slice(0,t.indexOf('=')), R=t.slice(t.indexOf('=')+1);
+        if(!t.includes('m')) return t.includes(fmtN(tot)) ? {msg:`That's a true number sentence! But the problem asks you to use <b>m</b> to stand for the total mass, as if you don't know it yet. Put m where the total goes.`, tag:'equation'} : {msg:`Use the letter <b>m</b> to stand for the total mass.`, tag:'equation'};
+        const side = (L.length===1&&L[0]==='m') ? R : (R.length===1&&R[0]==='m') ? L : null;
+        if(!side) return {msg:`Put <b>m</b> by itself on one side of the equal sign. The other side shows what you add.`, tag:'equation'};
+        if(side.includes('−')) return {msg:`${k.who} is putting all the dough <b>together</b>. Which sign joins amounts together?`, tag:'equation'};
+        const ok = side.length%2===1 && side.every((x,i)=> i%2 ? x==='+' : /\d/.test(x));
+        if(!ok) return {msg:`Each + sign needs a number on both sides of it, like 5 + 3. Check the order of your tiles.`, tag:'equation'};
+        const nums = side.filter((x,i)=>i%2===0); const na = nums.filter(x=>x===fmtN(k.a)).length, nb = nums.filter(x=>x===fmtN(k.b)).length;
+        if(nums.includes(fmtN(tot))) return {msg:`The total is what m stands for, so it doesn't go with the numbers you add.`, tag:'equation'};
+        if(na===0) return {msg:`Your equation doesn't show the small loaves yet. Each small loaf needs its own ${fmtN(k.a)}.`, tag:'multistep'};
+        if(na<k.n) return {msg:`Your equation shows ${na} small ${plural(na,'loaf').replace('loafs','loaves')}. How many small loaves did ${k.who} make? Each one needs its own ${fmtN(k.a)}.`, tag:'multistep'};
+        if(nb<1) return {msg:`Don't forget the large loaf. It used ${fmtN(k.b)} g.`, tag:'multistep'};
+        if(na>k.n || nb>1) return {msg:`You have extra numbers. Use one number for each loaf. Count the loaves again.`, tag:'equation'};
+        return {ok:true, msg:`Yes! <b>${side.join(' ')} = m</b>. Every loaf is added, and m stands for the total mass.`};
+      },
+      reset(){ toks=[]; draw(); },
+      coach(){ return {steps:[
+        {q:`How many loaves are there in all? Count every loaf, small and large.`, kind:'num', ans:k.n+1, ok:`Yes, ${k.n+1} loaves, so your equation adds ${k.n+1} numbers: one for each loaf.`, no:()=>`Count the small loaves, then add the large one.`, help:`${k.n} small loaves and 1 large loaf. How many is that?`},
+        {q:`What number goes with each <b>small</b> loaf?`, kind:'chips', opts:shuffle([fmtN(k.a),fmtN(k.b),fmtN(tot)]), ans:fmtN(k.a), ok:`Right! Each small loaf gets ${fmtN(k.a)}. And the large loaf gets ${fmtN(k.b)}.`, no:()=>`Look at the tag on a small loaf in the picture.`, help:`The small loaves are the little ones.`},
+        {q:`Which sign puts amounts <b>together</b>?`, kind:'chips', opts:['+','−','='], ans:'+', ok:`Yes! Use + between the loaves.`, no:()=>`We're joining all the dough. Joining means adding.`, help:`Plus (+) means join together.`},
+        {q:`We don't know the total yet. Which letter stands for the <b>total mass</b>?`, kind:'chips', opts:['m','g','n'], ans:'m', ok:`Yes! Put <b>= m</b> on the other side of your numbers.`, no:()=>`Read the question again. It tells you which letter to use for mass.`, help:`m is for mass.`}
+      ], end:`Now build it: one number for each loaf, with + signs between them, then = m.`}; }
+    });
+  });
+  return items;
+}
+
+/* --- 4. Measure Shop: attribute + unit --- */
+const SHOP = [
+  {obj:'juicebox', s:'A juice box <b class="k">holds</b> a little bit of juice.', clue:'holds', words:['juice box','holds','little'], attr:'volume', unit:'milliliters', opts:['liters','milliliters','centimeters'], name:'juice box', big:false},
+  {obj:'paperclip', s:'A paper clip is very <b class="k">light</b>.', clue:'light', words:['paper clip','very','light'], attr:'mass', unit:'grams', opts:['grams','kilograms','liters'], name:'paper clip', big:false},
+  {obj:'bus', s:'A school bus is very <b class="k">long</b>!', clue:'long', words:['school bus','very','long'], attr:'length', unit:'meters', opts:['centimeters','meters','kilograms'], name:'school bus', big:true},
+  {obj:'watermelon', s:'A watermelon is <b class="k">heavy</b>!', clue:'heavy', words:['watermelon','is','heavy'], attr:'mass', unit:'kilograms', opts:['grams','kilograms','liters'], name:'watermelon', big:true},
+  {obj:'crayon', s:'A crayon is <b class="k">short</b>.', clue:'short', words:['crayon','is','short'], attr:'length', unit:'centimeters', opts:['meters','centimeters','milliliters'], name:'crayon', big:false},
+  {obj:'spoon', s:'A spoon <b class="k">holds</b> a tiny bit of vanilla.', clue:'holds', words:['spoon','holds','tiny'], attr:'volume', unit:'milliliters', opts:['milliliters','liters','grams'], name:'spoon', big:false},
+  {obj:'pool', s:'A swimming pool <b class="k">holds</b> a lot of water!', clue:'holds', words:['swimming pool','holds','water'], attr:'volume', unit:'liters', opts:['milliliters','liters','meters'], name:'swimming pool', big:true}
+];
+const UF2 = {liters:'volume', milliliters:'volume', grams:'mass', kilograms:'mass', meters:'length', centimeters:'length'};
+const SIZE = {volume:'A milliliter is just a few drops. A liter is a big water bottle.', mass:'A gram is about as heavy as a paper clip. A kilogram is about as heavy as a big book.', length:'A centimeter is about as wide as your fingertip. A meter is about one big step.'};
+const CLUE = {holds:'"Holds" tells us we measure how much something can hold. That\'s <b>volume</b>.', heavy:'"Heavy" tells us we measure how heavy it is. That\'s <b>mass</b>.', light:'"Light" (not heavy) tells us we measure how heavy it is. That\'s <b>mass</b>.', long:'"Long" tells us we measure how long it is. That\'s <b>length</b>.', short:'"Short" tells us we measure how long it is. That\'s <b>length</b>.'};
+function genShop(){
+  const by = a => SHOP.filter(x=>x.attr===a); const picks = shuffle([...pickN(by('volume'),1), ...pickN(by('mass'),1), ...pickN(by('length'),1), ...pickN(SHOP,8)]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
+  return picks.map(it=>{
+    let sel={a:null,u:null};
+    const paint = () => { $('b1').textContent = sel.a||' '; $('b2').textContent = sel.u||' '; $('b1').classList.toggle('cur', !sel.a); $('b2').classList.toggle('cur', !!sel.a && !sel.u); };
+    const fam = it.opts.filter(o=>UF2[o]===it.attr);
+    return {
+      text: `Pick the right words to fill in the blanks.`,
+      scene(){ return toolScene(it); },
+      ui(){ return `<div class="sentence">${it.s} I would measure its <span class="blank" id="b1"> </span> with <span class="blank" id="b2"> </span>.</div>
+        <div><div class="lab">First blank: what do we measure?</div><div class="chips" id="attrs">${['mass','length','volume'].map(a=>`<button class="chip" data-v="${a}">${a}</button>`).join('')}</div></div>
+        <div><div class="lab">Second blank: which unit?</div><div class="chips" id="uns">${it.opts.map(a=>`<button class="chip" data-v="${a}">${a}</button>`).join('')}</div></div>`; },
+      bind(){ sel={a:null,u:null}; paint(); bindChips($('attrs'),'.chip',b=>{ sel.a=b.dataset.v; paint(); }); bindChips($('uns'),'.chip',b=>{ sel.u=b.dataset.v; paint(); }); },
+      sayText(){ return `${it.s} I would measure its blank, with blank. Pick the right words to fill in the blanks.`; },
+      read(){ if(!sel.a) return {missing:'Pick a word for the first blank.'}; if(!sel.u) return {missing:'Pick a unit for the second blank.'}; return {...sel}; },
+      check(r){
+        if(r.a===it.attr && r.u===it.unit) return {ok:true, msg:`Yes! I would measure its <b>${it.attr}</b> with <b>${it.unit}</b>.`};
+        if(r.a!==it.attr) return {msg:`Look at the clue word <b>${it.clue}</b>. ${CLUE[it.clue].replace(/That's <b>\w+<\/b>\./,'Which one of mass, length, or volume is that about?')}`, tag:'attribute'};
+        if(UF2[r.u]!==it.attr) return {msg:`<b>${r.u}</b> measure ${UF2[r.u]}, but we're measuring ${it.attr}. Pick a unit that measures ${it.attr}.`, tag:'units'};
+        return {msg:`${r.u[0].toUpperCase()+r.u.slice(1)} do measure ${it.attr}, but think about size. ${SIZE[it.attr]} Which fits a ${it.name} better?`, tag:'unitsize'};
+      },
+      win(){ sfx.good(); $('tool_'+it.attr).setAttribute('filter','url(#fGlow)'); const L=$('toolLab'); L.textContent = it.attr==='length'?'ruler → length':it.attr==='mass'?'scale → mass':'measuring cup → volume'; L.setAttribute('x', it.attr==='length'?175:it.attr==='mass'?450:710); L.setAttribute('fill','#2a2118'); L.setAttribute('y', 590); },
+      coach(){ const steps=[
+        {q:`Find the clue word in the sentence: "${it.s.replace(/<[^>]+>/g,'')}"<br>Which word tells you <b>what</b> to measure?`, kind:'chips', opts:shuffle(it.words), ans:it.words.includes(it.clue)?it.clue:it.words[1], ok:CLUE[it.clue], no:()=>`That word tells us <i>what</i> the thing is. Look for a word about how heavy, how long, or how much it holds.`, help:`Heavy/light → mass. Long/short → length. Holds → volume.`},
+        {q:`So, for the first blank, what do we measure?`, kind:'chips', opts:['mass','length','volume'], ans:it.attr, ok:`Yes! The first blank is ${it.attr}.`, no:()=>`Go back to your clue word "${it.clue}."`, help:CLUE[it.clue]},
+        {q:`Which unit choices measure <b>${it.attr}</b>?${fam.length>1?' Pick one of them.':''}`, kind:'chips', opts:it.opts, ans: fam.length>1 ? fam : it.unit, ok: fam.length>1 ? `Yes, both ${fam.join(' and ')} measure ${it.attr}. Now which one fits?` : `Yes! That's the only one here that measures ${it.attr}.`, no:r=>`${r} measure ${UF2[r]}, not ${it.attr}.`, help:`Grams and kilograms → mass. Meters and centimeters → length. Liters and milliliters → volume.`}
+      ];
+      if(fam.length>1) steps.push({q:`${SIZE[it.attr]}<br>Is a ${it.name} big or small for this? Which unit fits better?`, kind:'chips', opts:fam, ans:it.unit, ok:`Right! Big things use the bigger unit and small things use the smaller unit.`, no:()=>`Think about the size. Is a ${it.name} ${it.big?'big':'small'}?`, help: it.big?`A ${it.name} is big, so use the bigger unit.`:`A ${it.name} is small, so use the smaller unit.`});
+      return {steps, end:`Now fill in both blanks and check again.`}; }
+    };
+  });
+}
+
+/* --- 5. Clock Tower: read + set clocks --- */
+const CLK = { readHi:[[7,43],[2,52],[10,47],[4,58],[12,44]], readLo:[[4,18],[9,22],[1,14],[3,9],[6,27]], setHi:[[7,49],[3,56],[8,41],[11,53]], setLo:[[10,14],[8,9],[6,22],[2,17]] };
+function genClock(){
+  const list = shuffle([['read',...pick(CLK.readHi)],['read',...pick(CLK.readLo)]]).concat(shuffle([['set',...pick(CLK.setHi)],['set',...pick(CLK.setLo)]]));
+  return list.map(([mode,H,M])=>{
+    const tgtH = (H%12)*30 + M*.5, tgtM = M*6, k = Math.floor(M/5), rem = M%5, nxt = H%12+1;
+    let hA=0, mA=0;
+    const clockCoach = mode==='read' ? () => { const st=[
+        {q:`Find the <b>short</b> hand. It shows the hour. Which number has it <b>already passed</b>?`, kind:'num', ans:H, ok:`Yes! It's past the ${H} but hasn't reached the ${nxt} yet, so the hour is still <b>${H}</b>.`, no:r=> r===nxt ? `Look closely. The short hand is close to ${nxt}, but it hasn't gotten there yet.` : `That's the long hand's number. Look at the <b>short</b>, black hand.`, help:`The short hand is between two numbers. The hour is the number it already passed, the smaller one (12 comes before 1).`},
+        {q:`Now the <b>long</b> hand. It shows minutes. Which number does it point to or just pass? (Blue numbers count by 5s for you.)`, kind:'num', ans:k===0?12:k, show(){ $('ring').setAttribute('opacity',1); }, ok:`Yes, the ${k===0?12:k}.`, no:()=>`Look at the long, blue hand. Which big number is it on or just past?`, help:`Follow the long hand out to the edge. Which number did it pass last?`},
+        {q:`Count by 5s up to the ${k}: 5, 10, 15… How many minutes is that?`, kind:'num', ans:k*5, ok:`Yes, ${k*5} minutes.`, no:()=>`Use the blue circles. Each number is 5 more minutes.`, help:`Count by 5s, one for each number, starting at the 1, until you reach the ${k}.`}];
+      if(rem) st.push({q:`Now count the <b>little marks</b> past the ${k}, by ones. How many more minutes?`, kind:'num', ans:rem, ok:`Yes, ${rem} more.`, no:()=>`Each little mark is 1 minute. Count the marks after the ${k} up to the long hand.`, help:`Put your finger on the ${k}, then count each small tick: 1, 2, 3…`},
+                      {q:`Add them: <b>${k*5} + ${rem}</b> = ?`, kind:'num', ans:M, ok:`Yes! That's your minutes.`, no:()=>`Start at ${k*5} and count on ${rem}.`, help:`${k*5}, then count up ${rem} more.`});
+      return {steps:st, end:`Now type the time: the hour first, then the minutes.`}; }
+    : () => { const st=[
+        {q:`Start with the <b>long</b> hand (minutes). For <b>${M}</b> minutes, count by 5s. Which number does the long hand point to or go just past?`, kind:'num', ans:k===0?12:k, show(){ $('ring').setAttribute('opacity',1); }, ok:`Yes! The ${k} is ${k*5} minutes.`, no:()=>`Count by 5s on the blue circles until you get as close to ${M} as you can without going over.`, help:`5, 10, 15, 20… stop at the biggest one that isn't more than ${M}.`}];
+      if(rem) st.push({q:`${k*5} minutes gets you to the ${k}. How many <b>little marks</b> past the ${k} do you need to make ${M}?`, kind:'num', ans:rem, ok:`Yes! Put the long hand ${rem} little marks past the ${k}.`, no:()=>`What do you add to ${k*5} to make ${M}?`, help:`Count up from ${k*5} to ${M} by ones.`});
+      st.push({q:`Now the <b>short</b> hand (hour). The hour is ${H}. Is ${M} minutes more or less than half an hour (30 minutes)?`, kind:'chips', opts:['More than 30','Less than 30'], ans:M>=30?'More than 30':'Less than 30',
+        ok: M>=30 ? `Right! More than half the hour is gone, so the short hand is past halfway: close to the ${nxt}, but not on it yet.` : `Right! Only a little of the hour is gone, so the short hand is just a little past the ${H}.`, no:()=>`Compare ${M} and 30. Which is bigger?`, help:`30 minutes is half an hour. Is ${M} bigger or smaller than 30?`});
+      return {steps:st, end:`Now drag both hands into place and check again.`}; };
+    if(mode==='read') return {
+      text:`Read the clock. Type the time on the digital clock.`,
+      scene: clockScene, after(){ setHands(tgtH, tgtM); },
+      ui(){ return timeUI(); }, bind(){ bindTime(); }, read(){ return readTime(); },
+      check(r){
+        if(r.h===H && r.m===M) return {ok:true, msg:`Yes! It's <b>${H}:${pad2(M)}</b>.`};
+        if(r.h===Math.round(M/5)%12 && r.m===H*5 || (r.h===k && r.m===(H%12)*5)) return {msg:`It looks like you switched the hands. The <b>short</b> hand tells the hour. The <b>long</b> hand tells the minutes.`, tag:'swap'};
+        if(r.m===M && r.h===nxt) return {msg:`Your minutes are right! Now look at the hour. The short hand is close to ${nxt}, but it hasn't reached it yet. Which number has it already passed?`, tag:'hourhand'};
+        if(r.m===M) return {msg:`Your minutes are right! Check the hour. Find the short hand and look for the number it already passed.`, tag:'hourhand'};
+        if(r.m===k || r.m===k+1 || (rem && r.m===k*10+rem)) return {msg:`Careful! The numbers on the clock are not the minutes. When the long hand is at a number, count by 5s to find the minutes.`, tag:'minutes'};
+        if(Math.abs(r.m-M)<=4 && r.h===H) return {msg:`Very close! Count the little marks by ones after the last number the long hand passed.`, tag:'minutes'};
+        if(Math.abs(r.m-M)%5===0 && r.h===H) return {msg:`Recount your 5s. Each number on the clock is 5 minutes.`, tag:'minutes'};
+        return {msg:`Not quite. Find the hour with the short hand first. Then count the minutes on the long hand: by 5s, then by 1s.`, tag:'minutes'};
+      },
+      win(){ sfx.good(); $('mHand').setAttribute('filter','url(#fGlow)'); $('hHand').setAttribute('filter','url(#fGlow)'); },
+      coach: clockCoach
+    };
+    return {
+      text:`Drag the hands to show <b>${H}:${pad2(M)}</b>.`,
+      sayText(){ return `Drag the hands on the clock to show ${sayTime(H,M)}.`; },
+      scene: clockScene,
+      after(){ hA=0; mA=0; setHands(0,0); dragClock(v=>{ if(v.h!=null) hA=v.h; if(v.m!=null) mA=v.m; setHands(hA,mA); }, ()=>({h:hA,m:mA})); },
+      ui(){ return `<div style="display:flex;gap:22px;align-items:center"><div><div class="lab">Show this time</div><div class="lcd show"><b>${H}:${pad2(M)}</b></div></div></div>
+        <div class="lab">Drag near the edge of the clock to move the long hand. Drag near the middle to move the short hand. Or use these buttons:</div>
+        <div class="nudge"><span>Long hand (minutes)</span><button id="m-">◀</button><button id="m+">▶</button><span>Short hand (hour)</span><button id="h-">◀</button><button id="h+">▶</button></div>`; },
+      bind(){ const nudge=(w,d)=>{ sfx.tap(); if(w==='m') mA=((Math.round(mA/6)+d)*6+360)%360; else hA=((hA+d*2.5)%360+360)%360; setHands(hA,mA); };
+        $('m-').onclick=()=>nudge('m',-1); $('m+').onclick=()=>nudge('m',1); $('h-').onclick=()=>nudge('h',-1); $('h+').onclick=()=>nudge('h',1); },
+      read(){ if(hA===0 && mA===0) return {missing:'Move the hands first. Drag them on the clock.'}; return {h:hA, m:mA}; },
+      check(r){
+        const mm = Math.round(r.m/6)%60, hd = circ(r.h, tgtH);
+        if(mm===M && hd<=10) return {ok:true, msg:`Yes! The long hand shows ${M} minutes, and the short hand is ${M>=30?`almost to the ${nxt}`:`just past the ${H}`}. That's <b>${H}:${pad2(M)}</b>.`};
+        if(circ(r.m, tgtH)<=12 && Math.round(r.h/6)%60===M) return {msg:`It looks like you switched the hands. The <b>short</b> hand shows the hour. The <b>long</b> hand shows the minutes.`, tag:'swap'};
+        if(mm!==M){ if(mm===5*Math.floor(M/10) || mm===5*(M%10) || mm===(Math.floor(M/10))*5) return {msg:`Careful! The numbers on the clock aren't minutes. The long hand at a number means count by 5s: the 1 is 5 minutes, the 2 is 10 minutes…`, tag:'minutes'};
+          if(Math.abs(mm-M)<=4) return {msg:`So close! Count the little marks by ones to move the long hand exactly to ${M} minutes.`, tag:'minutes'};
+          return {msg:`Check the long hand. Count by 5s around the clock to find ${M} minutes, then count by ones.`, tag:'minutes'}; }
+        if(circ(r.h, (H%12)*30)<=6 && M>=30) return {msg:`The long hand is perfect! But the short hand is pointing right at the ${H}. It's ${M} minutes past ${H}, more than half the hour, so the short hand moves past halfway toward the ${nxt}.`, tag:'hourhand'};
+        if(circ(r.h, (nxt%12)*30)<=6 && M<30) return {msg:`The long hand is perfect! Only ${M} minutes have passed, so the short hand should be just a little past the ${H}, not at the ${nxt}.`, tag:'hourhand'};
+        return {msg:`The long hand is perfect! Now the short hand: the hour is ${H}, so it goes between the ${H} and the ${nxt}. Think: is it closer to the ${H} or the ${nxt}?`, tag:'hourhand'};
+      },
+      win(){ sfx.good(); setHands(tgtH,tgtM); $('mHand').setAttribute('filter','url(#fGlow)'); $('hHand').setAttribute('filter','url(#fGlow)'); },
+      coach: clockCoach
+    };
+  });
+}
+function dragClock(set, get){
+  const svg=$('scene'); let which=null;
+  const ang = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse()); return (Math.atan2(p.x-450, -(p.y-360))*180/Math.PI+360)%360; };
+  const dist = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse()); return Math.hypot(p.x-450,p.y-360); };
+  svg.onpointerdown = e => { const tgt=e.target.getAttribute && e.target.getAttribute('data-hand'); const d=dist(e); if(d>300) return;
+    which = tgt || (d<165 ? 'h' : 'm'); svg.setPointerCapture(e.pointerId); move(e); };
+  const move = e => { if(!which) return; const a=ang(e); if(which==='m') set({m:(Math.round(a/6)*6)%360}); else set({h:Math.round(a*2)/2}); };
+  svg.onpointermove = move; svg.onpointerup = svg.onpointercancel = () => { if(which) sfx.tap(); which=null; };
+}
+
+/* --- 6. Swim Meet: elapsed time --- */
+const SWIM_BACK = [{who:'Nico',dur:30,t:tm(5,15)},{who:'Mia',dur:25,t:tm(3,0)},{who:'Leo',dur:45,t:tm(4,15)},{who:'Ava',dur:20,t:tm(6,10)},{who:'Sam',dur:40,t:tm(11,0)},{who:'Zoe',dur:50,t:tm(2,30)}];
+const SWIM_FWD = [{who:'Ben',dur:30,t:tm(3,40)},{who:'Kai',dur:45,t:tm(1,25)},{who:'Ella',dur:25,t:tm(10,50)}];
+function splitJumps(t,dur,back){
+  if(back){ const em=minOf(t); if(em>0 && dur>em) return [em,dur-em]; if(dur>30) return [30,dur-30]; if(dur>=20 && dur%10) return [dur-dur%10, dur%10]; if(dur>10) return [10,dur-10]; return [dur]; }
+  const to=60-minOf(t); if(dur>to) return [to,dur-to]; if(dur>=20 && dur%10) return [dur-dur%10,dur%10]; return [dur];
+}
+function genSwim(){
+  const items = [...pickN(SWIM_BACK,2).map(x=>({...x,back:true})), ...pickN(SWIM_FWD,1).map(x=>({...x,back:false}))];
+  return items.map(s=>{
+    const ans = s.back ? s.t - s.dur : s.t + s.dur;
+    const it = {back:s.back, known:s.t, dur:s.dur};
+    const text = s.back ? `${s.who} went swimming for <b>${s.dur} minutes</b>. When ${s.who} was done, it was <b>${fmtT(s.t)}</b>. What time did ${s.who} <b>start</b> swimming?`
+                        : `${s.who} started swimming at <b>${fmtT(s.t)}</b> and swam for <b>${s.dur} minutes</b>. What time did ${s.who} <b>finish</b>?`;
+    const js = splitJumps(s.t, s.dur, s.back), sg = s.back?-1:1;
+    const dec = (()=>{ const h=hourOf(s.t), m=minOf(s.t); const v = s.back ? (h*100+m) - s.dur : (h*100+m) + s.dur; return {h:Math.floor(v/100), m:v%100}; })();
+    return {
+      text, scene(){ return swimScene(it); },
+      after(){ NL.init(s.back ? s.t-60 : s.t, s.t); const sw=$('swimmer'); let x=120; (function go(){ if(!sw || !sw.isConnected) return; x+=1.2; if(x>860) x=-60; sw.setAttribute('transform',`translate(${x} ${100+Math.sin(x/30)*6})`); requestAnimationFrame(go); })(); },
+      ui(){ const b=[30,10,5,1]; return `<div><div class="lab">Number line jumps</div><div class="jumps">${b.map(v=>`<button data-j="${sg*v}">${sg>0?'+':'−'}${v} min</button>`).join('')}<button class="u" id="jU">Undo</button><button class="u" id="jC">Clear</button></div></div>${timeUI('', s.back?'Start time':'Finish time')}`; },
+      bind(){ document.querySelectorAll('.jumps [data-j]').forEach(b=>b.onclick=()=>{ if(NL.jump(+b.dataset.j)) sfx.tap(); else sfx.miss(); }); $('jU').onclick=()=>{ sfx.tap(); NL.undo(); }; $('jC').onclick=()=>{ sfx.tap(); NL.clear(); }; bindTime(); },
+      read(){ return readTime(); },
+      check(r){
+        const t = tm(r.h, r.m%60);
+        if(r.m<60 && norm(t)===norm(ans)) return {ok:true, msg:`Yes! ${s.back?`${s.who} started at <b>${fmtT(ans)}</b>. ${fmtT(ans)} + ${s.dur} minutes = ${fmtT(s.t)}.`:`${s.who} finished at <b>${fmtT(ans)}</b>.`}`};
+        if(r.h===dec.h && r.m===dec.m) return {msg:`There's no ${r.h}:${pad2(r.m)} on a clock! An hour has <b>60</b> minutes, not 100. When you count ${s.back?'back past :00, you go into the hour before':'past :60, you go into the next hour'}. Try jumping on the number line.`, tag:'sixty'};
+        if(r.m>=60) return {msg:`Minutes only go up to 59. After 59 minutes, a new hour starts. Try the number line jumps.`, tag:'sixty'};
+        const wrongDir = s.back ? s.t + s.dur : s.t - s.dur;
+        if(norm(t)===norm(wrongDir)) return {msg: s.back ? `That's ${s.dur} minutes <b>after</b> ${fmtT(s.t)}. ${s.who} <b>finished</b> at ${fmtT(s.t)}, so the start time comes <b>before</b> that. Count back.` : `That's ${s.dur} minutes <b>before</b> ${fmtT(s.t)}. ${s.who} <b>started</b> at ${fmtT(s.t)}, so the finish comes <b>after</b>. Count forward.`, tag:'elapsed-dir'};
+        if(r.m===minOf(ans)) return {msg:`Your minutes are right! Check the hour. Did your jumps cross ${s.back?'back past':'over'} an o'clock time?`, tag:'elapsed-hour'};
+        if(Math.abs(norm(t)-norm(ans))<=10) return {msg:`Close! Check your jumps. Do they add up to exactly ${s.dur} minutes?`, tag:'elapsed'};
+        return {msg:`Not quite. Use the number line: start at ${fmtT(s.t)} and jump ${s.back?'back':'forward'} ${s.dur} minutes.`, tag:'elapsed'};
+      },
+      win(){ sfx.good(); NL.start=s.t; NL.jumps=[]; NL.pos=s.t; let p=s.t; js.forEach(j=>{ NL.jumps.push([p,p+sg*j,sg*j]); p+=sg*j; }); NL.pos=p; NL.draw(); },
+      coach(){
+        const st=[{q:`Did ${s.who} ${s.back?'start':'finish'} <b>before</b> or <b>after</b> ${fmtT(s.t)}?`, kind:'chips', opts:['Before','After'], ans:s.back?'Before':'After', ok: s.back?`Yes! Starting comes first, so we count <b>back</b> from ${fmtT(s.t)}.`:`Yes! Finishing comes later, so we count <b>forward</b> from ${fmtT(s.t)}.`, no:()=>s.back?`${fmtT(s.t)} is when ${s.who} was <b>done</b>. Did ${s.who} start before or after being done?`:`${fmtT(s.t)} is when ${s.who} <b>started</b>. The finish is later.`, help:`You start something first, then you finish it.`}];
+        let p=s.t, used=0;
+        js.forEach((j,i)=>{ const from=p; p += sg*j; used+=j; const target=p; const toHour = (s.back && minOf(from)===j) || (!s.back && minOf(target)===0);
+          st.push({q:`${i===0?'First':'Next'}, jump ${s.back?'back':'forward'} <b>${j} minutes</b> from <b>${fmtT(from)}</b>.${toHour?' (That lands right on an o\'clock time!)':''} What time do you land on?`, kind:'time', ans:target,
+            show(){ NL.start=s.t; }, ok:`Yes! ${fmtT(from)} ${s.back?'−':'+'} ${j} minutes is ${fmtT(target)}.${i<js.length-1?` You've jumped ${used} minutes. ${s.dur-used} more to go.`:` That's all ${s.dur} minutes!`}`,
+            onOk(){ NL.jumps.push([from,target,sg*j]); NL.pos=target; NL.draw(); },
+            no:r=>{ if(r && r.m>=60) return `Minutes only go to 59. Remember: an hour has 60 minutes.`; return `Not quite. Count ${s.back?'back':'forward'} on the number line from ${fmtT(from)}.`; },
+            help: s.back ? `Going back past :00 takes you into the hour before. For example, 8:00 back 10 minutes is 7:50.` : `Going past :59 takes you into the next hour. For example, 8:50 forward 10 minutes is 9:00.`});
+        });
+        return {steps:st, end:`You jumped all ${s.dur} minutes! Type the ${s.back?'start':'finish'} time where you landed.`, reset(){ NL.init(s.back?s.t-60:s.t, s.t); }};
+      }
+    };
+  });
+}
+
+/* =====================================================================
+   STOPS + FLOW
+   ===================================================================== */
+const STOPS = [
+  {id:'produce', name:'Produce Stand', skill:'Add grams & milliliters', color:'#d9534f', gen:genProduce, x:250, y:205},
+  {id:'water', name:'Water Works', skill:'How many more liters?', color:'#2f7fc1', gen:genWater, x:600, y:300},
+  {id:'bakery', name:'Bakery', skill:'Two-step problems & equations', color:'#c9883f', gen:genBakery, x:950, y:190},
+  {id:'shop', name:'Measure Shop', skill:'Mass, length, or volume?', color:'#3aa66a', gen:genShop, x:1380, y:230},
+  {id:'clock', name:'Clock Tower', skill:'Read & set clocks', color:'#9b59b6', gen:genClock, x:358, y:460},
+  {id:'swim', name:'Swim Meet', skill:'Elapsed time', color:'#f28c1b', gen:genSwim, x:1170, y:640}
+];
+const TAGS = {
+  'regroup-add':'Regrouping when adding', 'regroup-sub':'Regrouping when subtracting', 'op':'Choosing add or subtract', 'add':'Adding 3-digit numbers', 'sub':'Subtracting / counting up',
+  'units':'Labeling with the right unit', 'multistep':'Using every part of a 2-step problem', 'equation':'Writing an equation with a letter', 'attribute':'Mass, length, or volume?',
+  'unitsize':'Picking a unit that fits the size', 'hourhand':'Where the hour hand goes', 'minutes':'Counting minutes on a clock', 'swap':'Short hand vs. long hand',
+  'elapsed-dir':'Counting back vs. forward in time', 'sixty':'60 minutes in an hour', 'elapsed-hour':'Crossing the hour in elapsed time', 'elapsed':'Elapsed time on a number line'
+};
+let RT = null;
+
+function setScreen(html){ $('screens').innerHTML = html; }
+function unlockedIdx(){ let i=0; while(i<STOPS.length && S.done[STOPS[i].id]) i++; return i; }
+
+/* ---- title ---- */
+function showTitle(){
+  $('mapBtn').classList.add('hidden'); $('where').textContent='';
+  setScreen(`<div id="title" class="full"><svg viewBox="0 0 1600 826" width="1600" height="826" style="position:absolute;inset:0">${svgWrap(`<image href="${ART}bg_map.webp" width="1600" height="826" preserveAspectRatio="xMidYMid slice"/><rect width="1600" height="826" fill="#1d1408" opacity=".28"/>`)}</svg>
+    <div class="panel"><h1>Market Day</h1><div class="sub">Measurement &amp; Time Practice · Unit 4</div>
+      <input id="nameIn" placeholder="Type your first name" maxlength="20" value="${(S.name||'').replace(/"/g,'')}" autocomplete="off">
+      <div class="rowc">${hadSave && Object.keys(S.done).length ? `<button class="btn green" id="goBtn">Keep going ▶</button><button class="btn ghost" id="newBtn">Start over</button>` : `<button class="btn green" id="goBtn">Start ▶</button>`}</div>
+      <div class="rowc" style="margin-top:14px">${spkBtn('sm')}<span style="font-size:20px;font-weight:700;color:var(--muted)">Tap any blue speaker to hear it read out loud.</span></div>
+    </div></div>`);
+  wireSpk($('title'), INTRO);
+  const go = () => { const n=$('nameIn').value.trim(); if(!n){ $('nameIn').focus(); $('nameIn').style.borderColor='#d9534f'; speak('Type your first name first.'); return; } S.name=n; save(); sfx.good(); showMap(true); };
+  $('goBtn').onclick = go; $('nameIn').onkeydown = e => { if(e.key==='Enter') go(); };
+  if($('newBtn')) { let armed=false; $('newBtn').onclick = () => { if(!armed){ armed=true; $('newBtn').textContent='Tap again to erase'; return; } const n=S.name; S=fresh(); S.name=n; save(); showTitle(); }; }
+}
+
+/* ---- map ---- */
+function mapMsg(ui){ return ui>=STOPS.length ? `You finished every stop! Tap "See my report" and show your teacher.` : ui===0 ? `Tap the Produce Stand to start.` : `Next stop: ${STOPS[ui].name}! Tap it to go.`; }
+function showMap(greet){
+  stopTalk(); RT=null; $('mapBtn').classList.add('hidden'); $('where').textContent = S.name ? `${S.name}'s Market Day` : 'Market Day';
+  const ui = unlockedIdx(), all = ui>=STOPS.length;
+  const road = 'M' + STOPS.map(s=>`${s.x} ${s.y}`).join(' L');
+  let stops='';
+  STOPS.forEach((s,i)=>{ const d=S.done[s.id], locked = i>ui, cur = i===ui, c = locked ? '#8a8a8a' : s.color;
+    const st = d ? '★'.repeat(d.stars)+'☆'.repeat(3-d.stars) : '';
+    stops += `<g class="stop ${locked?'locked':''}" data-i="${i}">
+      ${cur?`<circle class="pulse" cx="${s.x}" cy="${s.y}" r="62" fill="#fff7c2"/>`:''}
+      <g class="bob" filter="url(#fSh)"><circle cx="${s.x}" cy="${s.y}" r="44" fill="#fff"/><circle cx="${s.x}" cy="${s.y}" r="36" fill="${c}"/>
+      <text x="${s.x}" y="${s.y+15}" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">${locked?'🔒':d?'✓':i+1}</text>
+      <rect x="${s.x-118}" y="${s.y+52}" width="236" height="${d?82:52}" rx="14" fill="${locked?'rgba(60,52,44,.8)':'rgba(43,34,25,.92)'}"/>
+      <text x="${s.x}" y="${s.y+86}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">${s.name}</text>
+      ${d?`<text x="${s.x}" y="${s.y+122}" text-anchor="middle" font-size="28" fill="#f2b84b">${st}</text>`:''}</g></g>`; });
+  setScreen(`<div class="full"><svg id="mapSvg" viewBox="0 0 1600 826" width="1600" height="826">${svgWrap(`<image href="${ART}bg_map.webp" width="1600" height="826" preserveAspectRatio="xMidYMid slice"/><rect width="1600" height="826" fill="#000" opacity=".08"/>
+    <path d="${road}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".9"/>${stops}`)}</svg>
+    <div style="position:absolute;left:40px;top:24px;background:rgba(255,253,247,.95);border-radius:20px;padding:14px 22px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 20px rgba(60,35,10,.25)">${spkBtn('sm')}<span style="font-size:24px;font-weight:800" id="mapMsg"></span></div>
+    ${all?`<button class="btn green" id="repBtn" style="position:absolute;right:50px;top:30px;font-size:32px">See my report ★</button>`:''}</div>`);
+  const msg = mapMsg(ui);
+  $('mapMsg').innerHTML = (ui===0 && S.name ? `Hi ${S.name}! ` : '') + msg; wireSpk($('screens'), msg); if(greet || all) autoSay(msg);
+  document.querySelectorAll('.stop').forEach(g=>g.onclick=()=>{ const i=+g.dataset.i; if(i>ui) { sfx.miss(); speak('Finish the stops before this one first.'); return; } sfx.tap(); startStop(i); });
+  if(all) $('repBtn').onclick = () => { sfx.good(); showReport(); };
+}
+
+/* ---- a stop ---- */
+function startStop(i){
+  const stop = STOPS[i]; RT = {i, stop, items:stop.gen(), idx:0, rec:[], tags:{}};
+  $('mapBtn').classList.remove('hidden'); $('where').textContent = `Stop ${i+1}: ${stop.name}`;
+  setScreen(`<div id="scenebox"><svg id="scene" viewBox="0 0 900 700"></svg></div>
+    <div id="card"><div id="qhead"><span id="qnum"></span><span class="dots" id="dots"></span></div>
+      <div id="prompt" class="say">${spkBtn()}<div class="txt" id="ptxt"></div></div>
+      <div id="work"><div id="widget" style="display:flex;flex-direction:column;gap:16px"></div><div id="coach" class="hidden"></div></div>
+      <div id="fb" class="say hidden">${spkBtn('sm')}<div class="txt"></div></div>
+      <div id="actions"><button class="btn green" id="checkBtn">Check</button></div></div>`);
+  showItem();
+}
+function showItem(){
+  const it = RT.items[RT.idx]; RT.tries=0; RT.coached=false; RT.inCoach=false;
+  $('qnum').textContent = `Problem ${RT.idx+1} of ${RT.items.length}`;
+  $('dots').innerHTML = RT.items.map((_,k)=>`<i class="${k<RT.idx?'done':k===RT.idx?'cur':''}"></i>`).join('');
+  $('scene').innerHTML = svgWrap(it.scene()); if(it.after) it.after();
+  $('ptxt').innerHTML = it.text;
+  const sayTxt = it.sayText ? it.sayText() : it.text;
+  const pb = wireSpk($('prompt'), sayTxt);
+  $('widget').innerHTML = it.ui(); $('widget').classList.remove('hidden'); $('coach').classList.add('hidden');
+  it.bind && it.bind();
+  hideFb();
+  const cb = $('checkBtn'); cb.textContent='Check'; cb.className='btn green'; cb.disabled=false; cb.onclick = onCheck;
+  $('widget').querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown', e=>{ if(e.key==='Enter') onCheck(); }));
+  const first = $('widget').querySelector('input'); if(first) setTimeout(()=>first.focus(), 60);
+  setTimeout(()=>autoSay(sayTxt, pb), 250);
+}
+function showFb(kind, html, segs){ const f=$('fb'); f.className='say '+kind; f.querySelector('.txt').innerHTML = html; f.classList.remove('hidden'); const b=wireSpk(f, segs||[html]); autoSay(segs||[html], b); }
+function hideFb(){ $('fb').classList.add('hidden'); }
+
+function onCheck(){
+  const it = RT.items[RT.idx]; if(RT.inCoach) return;
+  const r = it.read(); if(r.missing){ sfx.miss(); showFb('note', r.missing); return; }
+  RT.tries++;
+  const res = it.check(r);
+  if(res.ok){
+    sfx.good(); it.win && it.win();
+    RT.rec.push({first: RT.tries===1, tries:RT.tries, coached:RT.coached});
+    const praise = pick(RT.tries===1 ? PRAISE1 : PRAISE2);
+    showFb('ok', praise + ' ' + res.msg, [praise, res.msg]);
+    const cb=$('checkBtn'); cb.textContent = RT.idx < RT.items.length-1 ? 'Next ▶' : 'Finish stop ★'; cb.className='btn'; cb.onclick = nextItem;
+    $('widget').querySelectorAll('button,input').forEach(x=>x.disabled=true);
+    return;
+  }
+  sfx.miss(); if(res.tag) RT.tags[res.tag]=(RT.tags[res.tag]||0)+1;
+  it.miss && it.miss(r);
+  if(RT.tries===1){
+    showFb('no', res.msg + `<div style="margin-top:8px"><button class="link" id="stepsLink">Show me the steps</button></div>`, [res.msg]);
+    $('stepsLink').onclick = () => { sfx.tap(); openCoach(); };
+  } else {
+    showFb('no', res.msg + ` <b>${TOGETHER}</b>`, [res.msg, TOGETHER]);
+    setTimeout(openCoach, 900);
+  }
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+const PRAISE1 = ['Awesome!','Nailed it!','Perfect!','Great job!'], PRAISE2 = ['You got it!','Way to stick with it!','Yes! You figured it out!'];
+const TOGETHER = "Let's work through it together, one step at a time.";
+function nextItem(){ stopTalk(); RT.idx++; if(RT.idx>=RT.items.length) finishStop(); else showItem(); }
+
+/* ---- step-by-step coach ---- */
+function openCoach(){
+  const it = RT.items[RT.idx]; const C = it.coach(); RT.coached=true; RT.inCoach=true;
+  if(C.reset) C.reset();
+  let si=0, misses=0; const done=[];
+  $('widget').classList.add('hidden'); $('coach').classList.remove('hidden'); $('checkBtn').disabled=true;
+  const render = () => {
+    const st = C.steps[si]; misses=0;
+    const inp = st.kind==='num' ? `<input id="cIn" class="num" inputmode="numeric" autocomplete="off" placeholder="?">`
+              : st.kind==='time' ? `<div class="lcd"><input id="chh" inputmode="numeric" maxlength="2" placeholder="--"><span>:</span><input id="cmm" inputmode="numeric" maxlength="2" placeholder="--"></div>`
+              : `<div class="chips" id="cChips">${st.opts.map(o=>`<button class="chip" data-v="${o}">${o}</button>`).join('')}</div>`;
+    $('coach').innerHTML = `<div class="ch-head"><span>Step by step</span><span>Step ${si+1} of ${C.steps.length}</span></div>
+      ${done.map(d=>`<div class="ch-done"><span>${d}</span></div>`).join('')}
+      <div class="ch-q say">${spkBtn('sm')}<div class="txt">${st.q}</div></div>
+      <div class="ch-in">${inp}${st.kind!=='chips'?`<button class="btn blue" id="cGo" style="font-size:24px;padding:10px 22px">Check step</button>`:''}</div>
+      <div class="ch-fb" id="cFb"></div>`;
+    const qb = wireSpk($('coach').querySelector('.ch-q'), st.q); autoSay(st.q, qb);
+    if(st.show) st.show();
+    $('coach').scrollTop = 99999;
+    if(st.kind==='chips') $('cChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>grade(b.dataset.v, b));
+    else { $('cGo').onclick = () => grade(); const ins=$('coach').querySelectorAll('input'); ins.forEach(x=>x.onkeydown=e=>{ if(e.key==='Enter') grade(); }); if(st.kind==='time') bindTime('c'); setTimeout(()=>ins[0].focus(),50); }
+  };
+  const grade = (v, btn) => {
+    const st = C.steps[si]; let resp, ok;
+    if(st.kind==='num'){ const raw=$('cIn').value.replace(/[, ]/g,''); if(!/^\d+$/.test(raw)) { say('Type a number.'); return; } resp=+raw; ok = resp===st.ans; }
+    else if(st.kind==='time'){ const h=$('chh').value, m=$('cmm').value; if(!h||!m){ say('Fill in the hour and the minutes.'); return; } resp={h:+h,m:+m}; ok = +m<60 && norm(tm(+h,+m))===norm(st.ans); }
+    else { resp=v; ok = Array.isArray(st.ans) ? st.ans.includes(v) : v===st.ans; }
+    if(ok){
+      sfx.step(); if(btn) btn.classList.add('good'); if(st.onOk) st.onOk();
+      done.push(st.ok); si++;
+      if(si>=C.steps.length){ finishCoach(); return; }
+      $('cFb').className='ch-fb ok'; $('cFb').innerHTML = st.ok; autoSay(st.ok);
+      setTimeout(render, 1700 + Math.min(2500, toSpeech(st.ok).length*45));
+    } else {
+      sfx.miss(); misses++; const nm = st.no(resp); const segs = misses>=2 ? [nm, 'Hint: '+st.help] : [nm];
+      $('cFb').className='ch-fb no'; $('cFb').innerHTML = nm + (misses>=2 ? ` <b>Hint:</b> ${st.help}` : ''); autoSay(segs);
+    }
+  };
+  const say = m => { $('cFb').className='ch-fb no'; $('cFb').innerHTML=m; autoSay(m); };
+  const finishCoach = () => {
+    RT.inCoach=false;
+    $('coach').innerHTML = `<div class="ch-head"><span>Step by step</span><span>All steps done ✓</span></div>${done.map(d=>`<div class="ch-done"><span>${d}</span></div>`).join('')}`;
+    const msg = C.end;
+    setTimeout(()=>{
+      $('coach').classList.add('hidden'); $('widget').classList.remove('hidden'); $('checkBtn').disabled=false;
+      $('widget').querySelectorAll('input').forEach(x=>x.value=''); $('widget').querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel'));
+      if(it.reset) it.reset(); if(it.bind && RT.items[RT.idx].text.includes('Pick the right words')) it.bind();
+      showFb('note', `<b>Your turn!</b> ${msg}`, ['Your turn!', msg]);
+      const first=$('widget').querySelector('input'); if(first) first.focus();
+    }, 2200);
+    autoSay(done[done.length-1]);
+  };
+  hideFb(); render();
+}
+
+/* ---- stop complete ---- */
+function finishStop(){
+  const n = RT.rec.length, first = RT.rec.filter(r=>r.first).length, coached = RT.rec.filter(r=>r.coached).length;
+  const stars = first===n ? 3 : first>=Math.ceil(n/2) ? 2 : 1;
+  const prev = S.done[RT.stop.id];
+  S.done[RT.stop.id] = {first, total:n, coached, stars: Math.max(stars, prev?prev.stars:0), tags:RT.tags, lastStars:stars};
+  save(); sfx.win(); confetti();
+  const allDone = unlockedIdx()>=STOPS.length;
+  const msg = stopDoneMsg(RT.stop.name, first, n);
+  $('overlay').innerHTML = `<div class="box"><h2>${RT.stop.name} ✓</h2><div class="stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3-stars)}</span></div>
+    <p style="font-size:28px;font-weight:700;margin:10px 0 24px">First try: <b>${first} of ${n}</b>${coached?` · Used steps: ${coached}`:''}</p>
+    <div class="rowc">${spkBtn('sm')}<button class="btn green" id="ovGo">${allDone?'See my report ★':'Back to the map ▶'}</button></div></div>`;
+  $('overlay').classList.remove('hidden'); wireSpk($('overlay'), msg); autoSay(msg);
+  $('ovGo').onclick = () => { $('overlay').classList.add('hidden'); stopTalk(); if(allDone) showReport(); else showMap(true); };
+}
+
+/* ---- report (show the teacher) ---- */
+const REPORT_LINE = `Great work! You finished Market Day. Show this screen to your teacher.`;
+const INTRO = `Welcome to Market Day! Visit six stops around the market to practice measurement and time. Type your first name, then tap Start.`;
+function stopDoneMsg(name, first, n){ return `${name} complete! You got ${first} out of ${n} right on the first try.`; }
+function showReport(){
+  stopTalk(); $('mapBtn').classList.remove('hidden'); $('where').textContent='Report';
+  const now = new Date(); const tags = {};
+  let totFirst=0, tot=0, totStars=0;
+  STOPS.forEach(s=>{ const d=S.done[s.id]; if(!d) return; totFirst+=d.first; tot+=d.total; totStars+=d.stars; Object.entries(d.tags||{}).forEach(([k,v])=>tags[k]=(tags[k]||0)+v); });
+  const practice = Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>TAGS[k]||k);
+  const strong = STOPS.filter(s=>S.done[s.id] && S.done[s.id].first===S.done[s.id].total).map(s=>s.skill);
+  const mins = Math.max(1, Math.round((Date.now()-S.started)/60000));
+  setScreen(`<div id="report" class="full"><div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>${S.name||'Student'}'s Market Day Report</h1>
+    <div class="meta">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} · about ${mins} min</div></div>
+    <div style="text-align:right"><div class="stars" style="font-size:54px">★ ${totStars}<span style="font-size:30px;color:var(--muted);text-shadow:none"> / 18</span></div><div style="font-size:22px;font-weight:800">First try: ${totFirst} of ${tot}</div></div></div>
+    <table class="rep"><tr><th>Stop</th><th>Skill</th><th>Stars</th><th>First try</th><th>Used steps</th></tr>
+    ${STOPS.map((s,i)=>{ const d=S.done[s.id]; return `<tr><td><b>${i+1}. ${s.name}</b></td><td>${s.skill}</td><td class="st">${d?'★'.repeat(d.lastStars||d.stars)+`<span class="off">${'★'.repeat(3-(d.lastStars||d.stars))}</span>`:'—'}</td><td>${d?`${d.first} of ${d.total}`:'—'}</td><td>${d?d.coached:'—'}</td></tr>`; }).join('')}</table>
+    <div style="display:flex;gap:30px;margin-top:10px;flex:1;min-height:0;overflow:hidden">
+      <div style="flex:1"><div class="lab" style="font-size:22px">Strong at</div>${strong.length?strong.map(t=>`<span class="tag g">${t}</span>`).join(''):'<span style="font-size:20px;color:var(--muted)">Keep practicing to earn 3 stars!</span>'}</div>
+      <div style="flex:1"><div class="lab" style="font-size:22px">Practice more</div>${practice.length?practice.map(t=>`<span class="tag">${t}</span>`).join(''):'<span class="tag g">No mistakes! Wow!</span>'}</div></div>
+    <div class="rowc" style="margin-top:6px"><span style="font-size:26px;font-weight:900;color:#7a3e12">Show this screen to your teacher!</span><button class="btn ghost" id="mapB" style="font-size:22px">Map</button><button class="btn ghost" id="againB" style="font-size:22px">Play again</button></div>
+  </div></div>`);
+  $('mapB').onclick = () => showMap();
+  let armed=false; $('againB').onclick = () => { if(!armed){ armed=true; $('againB').textContent='Tap again to start over'; return; } const n=S.name; S=fresh(); S.name=n; save(); showMap(true); };
+  autoSay(REPORT_LINE);
+}
+
+/* ---------- dev tool: list every line the game can say (used to pre-record voice clips) ---------- */
+function harvestLines(runs=300){
+  const L = new Set(); const add = x => { if(x==null) return; const t = toSpeech(x); if(t) L.add(t); };
+  [INTRO, REPORT_LINE, TOGETHER, 'Your turn!', 'Type your first name first.', 'Finish the stops before this one first.', 'Type a number.', 'Fill in the hour and the minutes.',
+   'Type a number first.', 'Use only digits for your number.', 'Your number needs a label! Tap a unit.', 'Fill in the hour AND the minutes.', 'The hour on a clock is a number from 1 to 12.',
+   'Minutes always use two digits. For example, 5 minutes is written :05.', 'Tap tiles to build your equation first.', 'Pick a word for the first blank.', 'Pick a unit for the second blank.',
+   'Move the hands first. Drag them on the clock.', ...PRAISE1, ...PRAISE2].forEach(add);
+  for(let u=0; u<=STOPS.length; u++) add(mapMsg(u));
+  STOPS.forEach(st=>{ for(let n=3;n<=4;n++) for(let f=0;f<=n;f++) add(stopDoneMsg(st.name,f,n)); });
+  const seen = new Set();
+  STOPS.forEach(st=>{ for(let r=0;r<runs;r++) st.gen().forEach(it=>{
+    const key = st.id+'|'+(it.sayText?it.sayText():it.text)+'|'+it.ui(); if(seen.has(key)) return; seen.add(key);
+    add(it.sayText ? it.sayText() : it.text);
+    const ui = it.ui(), msgs = new Set(); const C = r => { try{ const x = it.check(r); if(x && x.msg) msgs.add(x.msg); }catch(e){} };
+    if(ui.includes('id="num"')) { for(let n=0;n<=4000;n++) for(const u of ['g','kg','L','mL']) C({num:n,unit:u}); }
+    else if(ui.includes('id="attrs"')) { const us = [...ui.matchAll(/id="uns">([\s\S]*?)<\/div>/g)][0][1].match(/data-v="([^"]+)"/g).map(x=>x.slice(8,-1)); for(const a of ['mass','length','volume']) for(const u of us) C({a,u}); }
+    else if(ui.includes('id="eq"')) { const tiles = [...ui.matchAll(/data-t="([^"]+)"/g)].map(m=>m[1]); const A=tiles[0],B=tiles[1],T=tiles[2];
+      const rec = (seq) => { C({toks:seq}); if(seq.length>=5) return; tiles.forEach(t=>rec(seq.concat(t))); }; rec([]);
+      for(let na=0;na<=4;na++) for(let nb=0;nb<=2;nb++) for(const extra of [[],[T]]) { const nums=[...Array(na).fill(A),...Array(nb).fill(B),...extra]; if(!nums.length) continue; const side=nums.flatMap((x,i)=>i?['+',x]:[x]);
+        C({toks:[...side,'=','m']}); C({toks:['m','=',...side]}); C({toks:[...side,'=',T]}); C({toks:[...side.map(x=>x==='+'?'−':x),'=','m']}); C({toks:[...side,'m']}); C({toks:[...side,'=','m','=']}); }
+      for(let i=0;i<6000;i++){ const len=rnd(1,9); C({toks:Array.from({length:len},()=>pick(tiles))}); } }
+    else if(ui.includes('id="m-"')) { for(let h=0;h<360;h+=2.5) for(let m=0;m<60;m++) C({h,m:m*6}); }
+    else if(ui.includes('id="hh"')) { for(let h=1;h<=12;h++) for(let m=0;m<100;m++) C({h,m}); }
+    msgs.forEach(add);
+    const co = it.coach(); add(co.end);
+    co.steps.forEach(s=>{ add(s.q); add(s.ok); add('Hint: '+s.help); const no = new Set();
+      if(s.kind==='num') for(let n=0;n<=3000;n++) no.add(s.no(n));
+      else if(s.kind==='time') for(let h=1;h<=12;h++) for(let m=0;m<100;m++) no.add(s.no({h,m}));
+      else s.opts.forEach(o=>no.add(s.no(o)));
+      no.forEach(add); });
+  }); });
+  return [...L].sort().map(t=>({id:clipId(t), text:t}));
+}
+
+showTitle();
+</script>
+</body>
+</html>
