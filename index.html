@@ -214,7 +214,7 @@ function toSpeech(html){
        .replace(/(\d+)\s?g\b/g,'$1 grams').replace(/(\d+)\s?L\b/g,'$1 liters').replace(/(\d+)\s?cm\b/g,'$1 centimeters');
   t = t.replace(/\(g\)/g,'').replace(/\(kg\)/g,'').replace(/\(L\)/g,'').replace(/\(mL\)/g,'');
   t = t.replace(/−/g,' minus ').replace(/×/g,' times ').replace(/=/g,' equals ').replace(/\+/g,' plus ').replace(/\?\s*$/,'?');
-  t = t.replace(/\s+/g,' ').replace(/\s+([.,!?;:])/g,'$1').replace(/"\s+/g,'"').trim();
+  t = t.replace(/\s+/g,' ').replace(/\s+([.,!?;])/g,'$1').replace(/\s+:(\s)/g,':$1').replace(/"\s+/g,'"').trim();
   return t;
 }
 /* Recorded clips: voice/<id>.mp3, where id = hash of the spoken text. voice/manifest.json lists the clips that exist.
@@ -490,7 +490,7 @@ function addCoach(a, b, unit, unitWhat){
     const expr = `${da} + ${db}${c?' + 1 (the ten you carried)':''}`.replace('(the ten','(the '+(p===1?'ten':p===10?'hundred':p===100?'thousand':'ten')).replace('the hundred you carried','the hundred you carried');
     const carryWord = p===1?'ten':p===10?'hundred':'thousand';
     steps.push({
-      q:`<b>${name[0].toUpperCase()+name.slice(1)} place:</b> ${fmtN(a)} has <b>${da}</b> ${name}. ${fmtN(b)} has <b>${db}</b> ${name}.${c?` You also carried <b>1</b> ${placeName(p)==='ones'?'':''}over from the last place.`:''}<br>What is ${da} + ${db}${c?' + 1':''}?`,
+      q:`<b>${name[0].toUpperCase()+name.slice(1)} place:</b> ${fmtN(a)} has <b>${da}</b> ${da===1?name.slice(0,-1):name}. ${fmtN(b)} has <b>${db}</b> ${db===1?name.slice(0,-1):name}.${c?` You also carried <b>1</b> ${placeName(p)==='ones'?'':''}over from the last place.`:''}<br>What is ${da} + ${db}${c?' + 1':''}?`,
       kind:'num', ans:s,
       ok: s>=10 && p<1000 ? `Yes, ${s}! That's 1 ${carryWord} and ${s-10} ${name}. Write <b>${s-10}</b> in the ${name} place and carry the <b>1</b> over to the ${placeName(p*10)}.` : `Yes, ${s}! Write <b>${s}</b> in the ${name} place.`,
       no: r => r===da+db && c ? `Close! Don't forget the 1 you carried over. Add it too.` : `Not quite. Start at ${Math.max(da,db)} and count on ${Math.min(da,db)+c} more.`,

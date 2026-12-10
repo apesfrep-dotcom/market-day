@@ -152,8 +152,8 @@
 "text": "Add the hundreds first, then the tens and ones. Watch for regrouping."
 },
 {
-"id": "c7471a8b",
-"text": "Add them: 25 plus 2 equals?"
+"id": "3ecdab52",
+"text": "Add them: 20 plus 2 equals?"
 },
 {
 "id": "374bac09",
@@ -516,8 +516,8 @@
 "text": "Count by 5s on the blue circles until you get as close to 9 as you can without going over."
 },
 {
-"id": "9c6eea6b",
-"text": "Count by 5s up to the 5: 5, 10, 15\u2026 How many minutes is that?"
+"id": "474d8a08",
+"text": "Count by 5s up to the 4: 5, 10, 15\u2026 How many minutes is that?"
 },
 {
 "id": "2ebcb706",
@@ -668,8 +668,8 @@
 "text": "Drag the hands on the clock to show 8 oh 9."
 },
 {
-"id": "2b75e88a",
-"text": "Each little mark is 1 minute. Count the marks after the 5 up to the long hand."
+"id": "45d185e3",
+"text": "Each little mark is 1 minute. Count the marks after the 4 up to the long hand."
 },
 {
 "id": "a515c7e1",
@@ -832,6 +832,10 @@
 "text": "Hint: 2 small loaves and 1 large loaf. How many is that?"
 },
 {
+"id": "1bc8d362",
+"text": "Hint: 20, then count up 2 more."
+},
+{
 "id": "73f121f2",
 "text": "Hint: 200 plus 33: start at 200 and add the 33."
 },
@@ -850,10 +854,6 @@
 {
 "id": "38f94c91",
 "text": "Hint: 238 to 240 is 2. Then count by tens from 240 to 300. Add those together."
-},
-{
-"id": "ee5119d7",
-"text": "Hint: 25, then count up 2 more."
 },
 {
 "id": "4a9070c8",
@@ -1040,8 +1040,8 @@
 "text": "Hint: Add the thousands first, then the hundreds."
 },
 {
-"id": "6f48acf2",
-"text": "Hint: Count by 5s, one for each number, starting at the 1, until you reach the 5."
+"id": "914b210f",
+"text": "Hint: Count by 5s, one for each number, starting at the 1, until you reach the 4."
 },
 {
 "id": "3823bb65",
@@ -1112,12 +1112,12 @@
 "text": "Hint: Follow the long hand out to the edge. Which number did it pass last?"
 },
 {
-"id": "06bb0d76",
-"text": "Hint: Going back past:00 takes you into the hour before. For example, 8 o'clock back 10 minutes is 7 50."
+"id": "98cb46bc",
+"text": "Hint: Going back past :00 takes you into the hour before. For example, 8 o'clock back 10 minutes is 7 50."
 },
 {
-"id": "35004133",
-"text": "Hint: Going past:59 takes you into the next hour. For example, 8 50 forward 10 minutes is 9 o'clock."
+"id": "cd1fc02b",
+"text": "Hint: Going past :59 takes you into the next hour. For example, 8 50 forward 10 minutes is 9 o'clock."
 },
 {
 "id": "57ba1392",
@@ -1128,8 +1128,8 @@
 "text": "Hint: Heavy/light \u2192 mass. Long/short \u2192 length. Holds \u2192 volume."
 },
 {
-"id": "f2b8bbcf",
-"text": "Hint: Put your finger on the 5, then count each small tick: 1, 2, 3\u2026"
+"id": "5bee64cc",
+"text": "Hint: Put your finger on the 4, then count each small tick: 1, 2, 3\u2026"
 },
 {
 "id": "5f4faee6",
@@ -1308,8 +1308,8 @@
 "text": "Hundreds place: 258 has 2 hundreds. 394 has 3 hundreds. You also carried 1 over from the last place. What is 2 plus 3 plus 1?"
 },
 {
-"id": "55a40a69",
-"text": "Hundreds place: 267 has 2 hundreds. 158 has 1 hundreds. You also carried 1 over from the last place. What is 2 plus 1 plus 1?"
+"id": "3097a45e",
+"text": "Hundreds place: 267 has 2 hundreds. 158 has 1 hundred. You also carried 1 over from the last place. What is 2 plus 1 plus 1?"
 },
 {
 "id": "fc20faf2",
@@ -1336,8 +1336,8 @@
 "text": "Hundreds place: 508 has 5 hundreds. 296 has 2 hundreds. You also carried 1 over from the last place. What is 5 plus 2 plus 1?"
 },
 {
-"id": "8e9ac693",
-"text": "Hundreds place: 534 has 5 hundreds. 179 has 1 hundreds. You also carried 1 over from the last place. What is 5 plus 1 plus 1?"
+"id": "3cc58fe2",
+"text": "Hundreds place: 534 has 5 hundreds. 179 has 1 hundred. You also carried 1 over from the last place. What is 5 plus 1 plus 1?"
 },
 {
 "id": "000089a1",
@@ -1496,8 +1496,8 @@
 "text": "Look back at the problem. What word or letter comes right after the numbers?"
 },
 {
-"id": "b1cadb73",
-"text": "Look closely. The short hand is close to 7, but it hasn't gotten there yet."
+"id": "eecfb157",
+"text": "Look closely. The short hand is close to 10, but it hasn't gotten there yet."
 },
 {
 "id": "7e6c6cbe",
@@ -1580,8 +1580,8 @@
 "text": "Milliliters do measure volume, but think about size. A milliliter is just a few drops. A liter is a big water bottle. Which fits a swimming pool better?"
 },
 {
-"id": "477f9463",
-"text": "Minutes always use two digits. For example, 5 minutes is written:05."
+"id": "729747f7",
+"text": "Minutes always use two digits. For example, 5 minutes is written :05."
 },
 {
 "id": "f7297014",
@@ -1928,8 +1928,8 @@
 "text": "Now build it: one number for each loaf, with plus signs between them, then equals m."
 },
 {
-"id": "cdd68def",
-"text": "Now count the little marks past the 5, by ones. How many more minutes?"
+"id": "51bac37a",
+"text": "Now count the little marks past the 4, by ones. How many more minutes?"
 },
 {
 "id": "6c295f1e",
@@ -2384,8 +2384,8 @@
 "text": "So, for the first blank, what do we measure?"
 },
 {
-"id": "7fb3a394",
-"text": "Start at 25 and count on 2."
+"id": "cce565b3",
+"text": "Start at 20 and count on 2."
 },
 {
 "id": "4e3c79fe",
@@ -2548,8 +2548,8 @@
 "text": "Tens place: 375 has 7 tens. 448 has 4 tens. You also carried 1 over from the last place. What is 7 plus 4 plus 1?"
 },
 {
-"id": "014b2c6c",
-"text": "Tens place: 413 has 1 tens. 298 has 9 tens. You also carried 1 over from the last place. What is 1 plus 9 plus 1?"
+"id": "5735b5ab",
+"text": "Tens place: 413 has 1 ten. 298 has 9 tens. You also carried 1 over from the last place. What is 1 plus 9 plus 1?"
 },
 {
 "id": "31a0f6f7",
@@ -2564,8 +2564,8 @@
 "text": "Tens place: 534 has 3 tens. 179 has 7 tens. You also carried 1 over from the last place. What is 3 plus 7 plus 1?"
 },
 {
-"id": "8cedecc0",
-"text": "Tens place: 619 has 1 tens. 287 has 8 tens. You also carried 1 over from the last place. What is 1 plus 8 plus 1?"
+"id": "755c831b",
+"text": "Tens place: 619 has 1 ten. 287 has 8 tens. You also carried 1 over from the last place. What is 1 plus 8 plus 1?"
 },
 {
 "id": "e3fef535",
@@ -2720,40 +2720,40 @@
 "text": "The total is what m stands for, so it doesn't go with the numbers you add."
 },
 {
-"id": "bc5cfe0a",
-"text": "There's no 1 70 on a clock! An hour has 60 minutes, not 100. When you count past:60, you go into the next hour. Try jumping on the number line."
+"id": "2ee4206c",
+"text": "There's no 1 70 on a clock! An hour has 60 minutes, not 100. When you count past :60, you go into the next hour. Try jumping on the number line."
 },
 {
-"id": "d3b96a50",
-"text": "There's no 1 80 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "15102022",
+"text": "There's no 1 80 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
-"id": "59ac241c",
-"text": "There's no 10 60 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "ded3cfa6",
+"text": "There's no 10 60 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
-"id": "2d3b8e1f",
-"text": "There's no 10 75 on a clock! An hour has 60 minutes, not 100. When you count past:60, you go into the next hour. Try jumping on the number line."
+"id": "fa91acbf",
+"text": "There's no 10 75 on a clock! An hour has 60 minutes, not 100. When you count past :60, you go into the next hour. Try jumping on the number line."
 },
 {
-"id": "99511dbd",
-"text": "There's no 2 75 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "2e8df205",
+"text": "There's no 2 75 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
-"id": "85676ef7",
-"text": "There's no 3 70 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "09704e13",
+"text": "There's no 3 70 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
-"id": "9ec3cb90",
-"text": "There's no 3 70 on a clock! An hour has 60 minutes, not 100. When you count past:60, you go into the next hour. Try jumping on the number line."
+"id": "fa02f00e",
+"text": "There's no 3 70 on a clock! An hour has 60 minutes, not 100. When you count past :60, you go into the next hour. Try jumping on the number line."
 },
 {
-"id": "7f4a5b86",
-"text": "There's no 4 85 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "00982d94",
+"text": "There's no 4 85 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
-"id": "1fcddd3f",
-"text": "There's no 5 90 on a clock! An hour has 60 minutes, not 100. When you count back past:00, you go into the hour before. Try jumping on the number line."
+"id": "2ddcf58b",
+"text": "There's no 5 90 on a clock! An hour has 60 minutes, not 100. When you count back past :00, you go into the hour before. Try jumping on the number line."
 },
 {
 "id": "3605be25",
@@ -3224,12 +3224,12 @@
 "text": "Yes! I would measure its volume with milliliters."
 },
 {
-"id": "3e368b53",
-"text": "Yes! It's 6 27."
+"id": "d175a377",
+"text": "Yes! It's 9 22."
 },
 {
-"id": "1bff3fd2",
-"text": "Yes! It's past the 6 but hasn't reached the 7 yet, so the hour is still 6."
+"id": "a1095992",
+"text": "Yes! It's past the 9 but hasn't reached the 10 yet, so the hour is still 9."
 },
 {
 "id": "f14d995c",
@@ -3504,8 +3504,8 @@
 "text": "Yes, 2. Each one used 825 grams, so you'll add 825 2 times."
 },
 {
-"id": "86107526",
-"text": "Yes, 25 minutes."
+"id": "be3cbc2b",
+"text": "Yes, 20 minutes."
 },
 {
 "id": "1f70be1d",
@@ -3560,8 +3560,8 @@
 "text": "Yes, both milliliters and liters measure volume. Now which one fits?"
 },
 {
-"id": "0cd3d582",
-"text": "Yes, the 5."
+"id": "eed5e4df",
+"text": "Yes, the 4."
 },
 {
 "id": "b9718fa2",
@@ -3724,8 +3724,8 @@
 "text": "Your minutes are right! Check the hour. Find the short hand and look for the number it already passed."
 },
 {
-"id": "14f5eb51",
-"text": "Your minutes are right! Now look at the hour. The short hand is close to 7, but it hasn't reached it yet. Which number has it already passed?"
+"id": "3aeaf97d",
+"text": "Your minutes are right! Now look at the hour. The short hand is close to 10, but it hasn't reached it yet. Which number has it already passed?"
 },
 {
 "id": "627a2f62",
